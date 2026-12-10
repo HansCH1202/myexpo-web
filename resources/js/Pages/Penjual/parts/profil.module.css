@@ -1,0 +1,73 @@
+/* Halaman Profil Bisnis: form lebih ramping, preview lebih lebar (dua kolom). */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+@media (min-width: 1240px) {
+  .layout {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    /* Tinggi kartu preview mengikuti isinya. */
+    align-items: start;
+  }
+}
+
+/* Kartu preview: putih seperti kartu form (tanpa frame abu); judul lalu preview profil. */
+.preview {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+/* Jarak tepi kartu ke judul preview 20px. */
+.preview.preview {
+  padding: 20px;
+}
+
+
+
+
+.err {
+  color: var(--down);
+}
+
+.link {
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  word-break: break-all;
+}
+
+/* Judul preview di tengah. */
+.preview .previewTitle {
+  text-align: center;
+}
+
+/* Preview: jarak judul ke kartu profil 20px, gradasi & grid di belakangnya lebih terlihat. */
+.preview > article > section {
+  padding-top: 4px;
+  background: radial-gradient(farthest-side at 50% 50%, color-mix(in srgb, var(--blue) 30%, transparent) 0%, transparent 100%);
+}
+
+.preview > article > section::before {
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--blue) 14%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--blue) 14%, transparent) 1px, transparent 1px);
+}
+
+/* Form Profil Bisnis: jarak antarbagian +2px (14 -> 16). */
+.layout > form {
+  gap: 16px;
+}
+
+/* Tombol Simpan profil memenuhi lebar kartu (Batal, bila ada, ikut berbagi baris). */
+.saveRow.saveRow {
+  display: flex;
+  justify-content: stretch;
+}
+
+.saveRow.saveRow > button {
+  flex: 1;
+}

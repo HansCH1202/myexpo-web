@@ -1,0 +1,105 @@
+.root {
+  position: relative;
+}
+
+.trigger {
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--fg);
+  font-size: 16px; /* 16px di HP agar iPhone tidak zoom */
+  text-align: left;
+}
+
+@media (min-width: 768px) {
+  .trigger {
+    font-size: var(--fs-13-5);
+  }
+}
+
+.trigger:focus-visible,
+.open {
+  outline: 2px solid var(--blue);
+  outline-offset: 1px;
+}
+
+.trigger svg {
+  color: var(--muted);
+  transition: transform 0.15s;
+}
+
+.open svg {
+  transform: rotate(180deg);
+}
+
+.value {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+}
+
+/* Daftar melayang di atas konten di bawahnya. */
+.menu {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  max-height: 260px;
+  overflow-y: auto;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--panel);
+  box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.35);
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 38px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: var(--fs-13-5);
+  cursor: pointer;
+}
+
+.active {
+  background: var(--sunken);
+}
+
+.check {
+  margin-left: auto;
+  display: inline-flex;
+  color: var(--up);
+}
+
+/* Ikon pilihan: warna kategori yang diredam (sama dengan chip kategori). */
+.icon {
+  display: inline-flex;
+  flex: none;
+  color: color-mix(in srgb, var(--c, var(--muted)) 70%, #645c52);
+}
+
+.trigger > .icon svg {
+  color: inherit;
+  transform: none;
+}

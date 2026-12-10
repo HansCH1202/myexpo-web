@@ -1,0 +1,713 @@
+.map {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  /* Drop shadow tipis supaya kartu tidak hanya bergaris abu-abu. */
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 2px 8px -2px rgba(16, 24, 40, 0.07);
+}
+
+.mapHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* HP: tab batch memenuhi lebar, kedua tab sama lebar (fillMobile). */
+.mapHead > [role="tablist"] {
+  flex: 1;
+}
+
+.mapHead b {
+  font-weight: 500;
+}
+
+.infoChip {
+  font-size: 12px;
+  color: var(--muted);
+  padding: 3px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 99px;
+  background: var(--sunken);
+}
+
+.planWrap {
+  position: relative;
+}
+
+/* Tombol zoom mengambang di pojok kanan atas denah. */
+/* 12px dari tepi kanan-atas lantai denah (denah di tengah, lebar maks. --plan-w). */
+.zoom {
+  position: absolute;
+  /* + 0.3 satuan: lantai digambar 0.3 m ke dalam dari tepi denah. */
+  top: calc(12px + 0.3px * var(--ppu, 17));
+  right: calc((100% - min(100%, var(--plan-w, 600px))) / 2 + 12px + 0.3px * var(--ppu, 17));
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+
+.zoom button {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  color: var(--fg);
+}
+
+.zoom button + button {
+  border-top: 1px solid var(--line);
+}
+
+.zoom button:disabled {
+  color: var(--faint);
+  cursor: default;
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 46px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--muted);
+}
+
+.search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: none;
+  outline: none;
+  font-size: var(--fs-13-5); /* ukuran body text, HP & desktop */
+  color: var(--fg);
+}
+
+.search input::placeholder {
+  color: var(--faint);
+}
+
+.search:focus-within {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+@media (min-width: 768px) {
+  .search {
+    height: 42px;
+  }
+
+}
+
+/* Di HP denah lebih lebar dari layar dan bisa digeser. */
+.scroller {
+  overflow-x: auto;
+  margin: 0 -14px;
+  padding: 0 14px;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Denah tegak (36 × 47): selebar kartu, maks. 600px; zoom memperbesar dan bisa digeser.
+   --z = tingkat zoom. */
+.plan {
+  display: block;
+  width: calc(min(100%, var(--plan-w, 600px)) * var(--z, 1));
+  max-width: none;
+  margin: 0 auto;
+  height: auto;
+  font-family: var(--font);
+}
+
+.swipe {
+  font-size: 12px;
+  color: var(--faint);
+  text-align: left;
+}
+
+@media (min-width: 768px) {
+  .swipe {
+    display: none;
+  }
+}
+
+.floor {
+  fill: var(--sunken);
+  stroke: var(--line-strong);
+  stroke-width: 0.1;
+}
+
+.stage {
+  fill: color-mix(in srgb, var(--fg) 9%, var(--panel));
+  stroke: var(--line-strong);
+  stroke-width: 0.1;
+}
+
+.stageText,
+.gateText {
+  font-size: 0.85px;
+  font-weight: 500;
+  fill: var(--muted);
+  text-anchor: middle;
+}
+
+.gate {
+  fill: var(--orange);
+}
+
+.islandTag {
+  fill: var(--panel);
+  stroke: var(--line-strong); /* abu-abu, sama dengan garis tenda */
+  stroke-width: 0.09;
+  pointer-events: none;
+}
+
+.islandText {
+  font-size: 0.8px;
+  font-weight: 600;
+  fill: var(--fg);
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+.tent {
+  cursor: pointer;
+  outline: none;
+}
+
+.tentBox {
+  fill: var(--panel);
+  stroke: var(--line-strong);
+  stroke-width: 0.09;
+  transition: fill 0.15s;
+}
+
+.tent:hover .tentBox {
+  fill: color-mix(in srgb, var(--blue) 6%, var(--panel));
+}
+
+/* Tenda aktif: hanya isi biru. Garis biru hanya di sisi yang terisi brand (.tentEdge). */
+.tentOn .tentBox {
+  fill: color-mix(in srgb, var(--blue) 10%, var(--panel));
+}
+
+.tent:focus-visible .tentBox {
+  fill: color-mix(in srgb, var(--blue) 10%, var(--panel));
+  stroke: var(--blue);
+  stroke-width: 0.16;
+}
+
+.tentEdge {
+  stroke: var(--blue);
+  stroke-width: 0.16;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.tentReserved .tentBox {
+  fill: color-mix(in srgb, var(--fg) 5%, var(--panel));
+}
+
+.tentNo {
+  font-size: 1.05px;
+  font-weight: 600;
+  fill: var(--fg);
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+.tentNote {
+  font-size: 0.5px;
+  fill: var(--muted);
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+/* Slot brand: lingkaran putih bergaris warna kategori, berisi logo atau inisial. */
+.slot {
+  cursor: pointer;
+  outline: none;
+}
+
+.slotRing {
+  fill: #fff;
+  stroke: var(--c);
+  stroke-width: 0.16;
+  transition: stroke-width 0.15s;
+}
+
+.slot:hover .slotRing {
+  stroke-width: 0.26;
+}
+
+/* Logo aktif tidak diberi garis tebal; penanda aktif ada di sisi tenda (.tentEdge). */
+.slot:focus-visible .slotRing {
+  stroke: var(--fg);
+  stroke-width: 0.3;
+}
+
+.slotText {
+  font-size: 0.7px;
+  font-weight: 600;
+  fill: color-mix(in srgb, var(--c) 60%, #3b3530);
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+.slotEmpty {
+  fill: none;
+  stroke: var(--faint);
+  stroke-width: 0.08;
+  stroke-dasharray: 0.25 0.2;
+}
+
+.slotStatus {
+  fill: var(--s);
+  stroke: #fff;
+  stroke-width: 0.1;
+}
+
+/* Kartu detail tenda: gaya sama dengan kartu denah & daftar stan (putih, garis, bayangan tipis),
+   baris dipisah garis seperti daftar stan. */
+.detail,
+.detailEmpty {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 2px 8px -2px rgba(16, 24, 40, 0.07);
+  overflow: hidden;
+}
+
+.detailEmpty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 10px;
+  padding: 14px;
+  font-size: var(--fs-13);
+  color: var(--muted);
+}
+
+.detailEmpty svg {
+  flex: none;
+  color: var(--fg);
+}
+
+.detailHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.detailHead b {
+  font-weight: 500;
+}
+
+.seats {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.seats li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  padding: 10px 12px;
+}
+
+.seats li + li {
+  border-top: 1px solid var(--line);
+}
+
+.seats .code {
+  flex: none;
+  width: 52px;
+}
+
+.seatSel {
+  background: color-mix(in srgb, var(--blue) 8%, var(--panel));
+}
+
+.seatLink {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+}
+
+.seatLink > span:last-child {
+  min-width: 0;
+}
+
+.seatLink b {
+  display: block;
+  font-weight: 500;
+}
+
+.seatLink small {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.seatEmpty {
+  flex: 1;
+  font-size: var(--fs-13);
+  color: var(--faint);
+}
+
+.detail > .seatEmpty {
+  display: block;
+  padding: 14px;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 14px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend i {
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  /* Drop shadow tipis supaya kartu tidak hanya bergaris abu-abu. */
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 2px 8px -2px rgba(16, 24, 40, 0.07);
+}
+
+.row {
+  border-top: 1px solid var(--line);
+  scroll-margin: 80px;
+}
+
+.row:first-child {
+  border-top: 0;
+}
+
+.rowSel {
+  background: color-mix(in srgb, var(--blue) 8%, var(--panel));
+}
+
+.rowLink {
+  width: 100%;
+  text-align: left;
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  gap: 8px 12px;
+  align-items: center;
+  padding: 10px 12px;
+  text-decoration: none;
+}
+
+.code {
+  grid-row: span 2;
+  padding: 6px 0;
+  text-align: center;
+  font-weight: 600;
+  font-size: var(--fs-13);
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+}
+
+.rowMid b {
+  display: block;
+  font-weight: 500;
+}
+
+.rowMid small,
+.rowEnd small {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.rowEnd {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 2px;
+}
+
+@media (min-width: 768px) {
+  .map {
+    --plan-w: 640px;
+  }
+
+  .swipe {
+    display: none;
+  }
+
+  .rowLink {
+    grid-template-columns: 52px minmax(0, 1fr) auto;
+  }
+
+  .code {
+    grid-row: auto;
+  }
+
+  .rowEnd {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+  }
+}
+
+.legendEmpty {
+  background: none !important;
+  border: 1px dashed var(--faint);
+}
+
+/* Logo brand di kartu detail tenda. */
+.seatLogo {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  overflow: hidden;
+  border-radius: 8px;
+  border: 1.5px solid var(--c);
+  background: #fff;
+  font-size: var(--fs-11);
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.seatLogo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Tata letak: HP/tablet satu kolom; layar lebar dua kolom (denah | detail + daftar) supaya
+   ruang kosong di kiri-kanan denah terpakai. */
+.layout {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.sideH {
+  margin-top: 8px;
+}
+
+@media (min-width: 1200px) {
+  .layout {
+    display: grid;
+    /* Denah ±60% lebar konten; kolom kanan mengikuti sisanya. */
+    grid-template-columns: minmax(0, 3fr) minmax(340px, 2fr);
+    gap: 20px;
+    align-items: start;
+  }
+
+  .layout .map {
+    --plan-w: 100%;
+  }
+
+  .sideH {
+    margin-top: 4px;
+  }
+}
+
+/* Logo brand + label kode stan di tengah bawah (daftar stan & detail tenda).
+   --c = warna kategori di denah. */
+.mark {
+  position: relative;
+  flex: none;
+  display: grid;
+  justify-items: center;
+  width: 52px;
+  padding-bottom: 8px;
+}
+
+.markLogo {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  overflow: hidden;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--sunken);
+  font-size: var(--fs-13);
+  font-weight: 600;
+  color: color-mix(in srgb, var(--c) 60%, #3b3530);
+}
+
+.markLogo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.markCode {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 32px;
+  padding: 1px 6px;
+  border: 2px solid #fff;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--c) 24%, #fff);
+  color: color-mix(in srgb, var(--c) 55%, #3b3530);
+  font-size: var(--fs-11);
+  font-weight: 600;
+  line-height: 15px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.legendTop {
+  justify-content: center;
+}
+
+/* Total stan di pojok kanan judul "Daftar stan". */
+.sideCount {
+  font-size: var(--fs-13);
+  color: var(--muted);
+}
+
+/* Detail tenda: nama brand + deskripsi 1 baris (…), label kategori di kanan. */
+.seatLink > .seatText {
+  flex: 1;
+  min-width: 0;
+}
+
+.seatText b {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.seatTag {
+  flex: none;
+  display: flex;
+  margin-left: auto;
+}
+
+.seatLink small.seatDesc {
+  margin-top: 2px;
+}
+
+/* Teks gerbang 12px di layar: --ppu = piksel per satuan denah (diisi dari JS). */
+.gateText {
+  font-size: calc(12px / var(--ppu, 14));
+}
+
+/* Tab batch: di HP di atas denah, di web pindah ke banner header. */
+.introTabs {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .introTabs {
+    display: block;
+  }
+
+  .mapHead {
+    display: none;
+  }
+}
+
+/* Label status stan: teks berwarna polos, sama dengan label Buka di kartu detail. */
+.rowStatus {
+  display: inline-flex;
+}
+
+.rowStatus > span > span:last-child {
+  color: color-mix(in srgb, var(--c) 52%, #645c52);
+  text-shadow: none;
+}
+
+/* Status stan di daftar tenda: lingkaran di pojok kanan atas logo. */
+.seatMark {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+}
+
+.seatDot {
+  position: absolute;
+  /* Logo 44px di tengah kotak 52px (sisi kanan 4px ke dalam), sudut membulat 10px:
+     titik tengah lengkung sudut ≈ 3px dari tepi. Lingkaran 10px dipusatkan di sana. */
+  top: -2px;
+  right: 2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: 0 0 0 2px #fff;
+}
+
+/* HP: label status di kanan baris, tengah vertikal terhadap nama brand + keterangan
+   (sama seperti desktop). */
+@media (max-width: 767px) {
+  .rowLink {
+    grid-template-columns: 52px minmax(0, 1fr) auto;
+  }
+
+  .code {
+    grid-row: auto;
+  }
+
+  .rowEnd {
+    padding-top: 0;
+  }
+
+  /* Petunjuk "Ketuk salah satu tenda…": ikon peta di atas teks. */
+  .detailEmpty {
+    flex-direction: column;
+    gap: 6px;
+  }
+}

@@ -1,0 +1,67 @@
+/* Pemilih gambar: satu kotak seperti input, tombol di dalamnya. */
+.picker {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 8px 8px 8px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 10px;
+  background: var(--panel);
+}
+
+.thumb {
+  flex: none;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  background: var(--sunken);
+  color: var(--faint);
+}
+
+.thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+
+.pickerBody {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.pickerBody label {
+  font-size: var(--fs-13);
+  font-weight: 500;
+}
+
+.pickerBody span {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.iconBtn {
+  width: 34px;
+  padding: 0;
+}
+
+.file {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Tombol hapus (×) menempel ke tombol Ganti. */
+.iconBtn + button {
+  margin-left: -8px;
+}

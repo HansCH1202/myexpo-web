@@ -1,0 +1,49 @@
+/* Dialog konfirmasi (pengganti window.confirm). */
+.box {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding-top: 4px;
+  text-align: center;
+}
+
+.icon {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--soft, rgba(0, 0, 0, 0.05));
+  color: var(--fg);
+}
+
+.icon.iconDanger {
+  background: color-mix(in srgb, var(--down) 12%, transparent);
+  color: var(--down);
+}
+
+.title {
+  margin: 4px 0 0;
+  font-size: var(--fs-16, 16px);
+  font-weight: 600;
+}
+
+.message {
+  color: var(--muted);
+  font-size: var(--fs-14, 14px);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.buttons {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.danger.danger {
+  background: var(--down);
+  border-color: var(--down);
+  color: #fff;
+}

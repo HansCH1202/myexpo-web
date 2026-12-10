@@ -1,0 +1,110 @@
+.shell {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: var(--header-h) 1fr;
+}
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: var(--header-h);
+  padding: 0 var(--gutter);
+  padding-top: env(safe-area-inset-top, 0px);
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--fs-18);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+
+.logo {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-sm);
+  display: grid;
+  place-items: center;
+  background: var(--solid-bg);
+  color: var(--solid-fg);
+  font-size: var(--fs-15);
+}
+
+.area {
+  font-size: var(--fs-11);
+  font-weight: 500;
+  color: var(--muted);
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  padding: 1px 6px;
+  letter-spacing: 0;
+}
+
+.actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.main {
+  min-width: 0;
+  background: var(--sunken);
+  padding: var(--gutter);
+  /* ruang untuk navigasi bawah di HP */
+  padding-bottom: calc(var(--bottom-nav-h) + var(--gutter) + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+@media (min-width: 1024px) {
+  .shell {
+    grid-template-columns: 232px minmax(0, 1fr);
+  }
+
+  .main {
+    padding: 24px;
+  }
+}
+
+/* Varian mengambang: latar utama putih (semua lebar layar). */
+.floating .main {
+  background: var(--panel);
+}
+
+/* Varian mengambang (layar lebar): tanpa top bar, menu samping lepas dari tepi. */
+@media (min-width: 1024px) {
+  .floating {
+    grid-template-columns: 264px minmax(0, 1fr);
+    grid-template-rows: 1fr;
+    /* Latar di sekitar menu samping sama dengan latar konten (putih). */
+    background: var(--panel);
+  }
+
+  .floating .header {
+    display: none;
+  }
+
+  .floating .main {
+    padding: 20px;
+  }
+}
+
+/* HP sempit: label area (mis. "Penjual") di header disembunyikan supaya isi kanan header muat. */
+@media (max-width: 420px) {
+  .header .area {
+    display: none;
+  }
+}

@@ -1,0 +1,590 @@
+.post {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  /* Drop shadow tipis supaya kartu tidak hanya bergaris abu-abu. */
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 2px 8px -2px rgba(16, 24, 40, 0.07);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Logo + label kode stan (overlay di tengah bawah, sama seperti profil bisnis). */
+.avatarWrap {
+  position: relative;
+  flex: none;
+  display: grid;
+  justify-items: center;
+  padding-bottom: 6px;
+  text-decoration: none;
+}
+
+/* Posisi label kode stan; tampilannya dari StickerTag (gaya label kategori). */
+.standTag {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  display: flex;
+  white-space: nowrap;
+}
+
+.headTag {
+  flex: none;
+  display: flex;
+  margin-left: auto;
+  /* Imbangi padding-bawah logo (6px) supaya label tepat sejajar tengah logo. */
+  margin-bottom: 6px;
+}
+
+.avatar {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 10px;
+  background-color: var(--c);
+  color: #fff;
+  font-weight: 600;
+  font-size: var(--fs-13);
+  text-decoration: none;
+}
+
+.who {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.who a {
+  text-decoration: none;
+}
+
+.who b {
+  display: block;
+  font-weight: 600;
+  font-size: var(--fs-14);
+}
+
+.who small {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.caption {
+  font-size: var(--fs-14);
+  line-height: 1.55;
+}
+
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Gambar postingan: rasio asli dipertahankan (tidak dipotong / di-fill).
+   Gambar tinggi dibatasi tingginya dan ditaruh di tengah latar netral. */
+.image {
+  display: flex;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--sunken);
+}
+
+.image img {
+  display: block;
+  max-width: 100%;
+  max-height: 360px;
+  width: auto;
+  height: auto;
+}
+
+/* Produk terkait: gambar (badge populer di atasnya) + nama, harga, upvote.
+   Besar bila postingan tanpa gambar; ringkas bila ada gambar postingan. */
+.product {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  /* Padding 12px, sama dengan kotak polling & kartu lain. */
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+
+.productCompact {
+  grid-template-columns: 104px minmax(0, 1fr) auto;
+  gap: 12px;
+}
+
+/* Gambar produk terkait sedikit lebih tinggi dari 4:3 agar badge + nama + harga
+   punya ruang lega di sebelahnya. */
+.productCompact .productImage > div {
+  aspect-ratio: 10 / 9;
+}
+
+/* Jarak badge populer ke nama produk sedikit lebih lega. */
+/* Label populer (stiker) diberi jarak lebih ke nama produk di bawahnya. */
+.productBody > :global(span[title]),
+.productBody > .onlyDesktop {
+  margin-bottom: 6px;
+}
+
+.productImage {
+  display: block;
+  width: 100%;
+  text-align: left;
+}
+
+.productBody {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.productName {
+  max-width: 100%;
+  font-weight: 500;
+  font-size: var(--fs-16);
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.productBody .price {
+  margin: 0;
+  font-size: var(--fs-14);
+  color: var(--muted);
+}
+
+.grow {
+  flex: 1;
+}
+
+.iconBtn {
+  width: 40px;
+  padding: 0;
+}
+
+/* Tombol wishlist (ikon) setinggi tombol lain: 40px, sama seperti detail produk. */
+.actions :global(button[aria-pressed]) {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+}
+
+/* Upvote di produk terkait setinggi tombol lain. */
+.productUpvote :global(button) {
+  min-height: 40px;
+}
+
+.static {
+  cursor: default;
+  pointer-events: none;
+}
+
+
+.price {
+  display: block;
+  margin-top: 4px;
+  font-weight: 500;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.spacer {
+  flex: 1;
+}
+
+.poll {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #f9f9f9;
+}
+
+.poll legend {
+  float: left;
+  width: 100%;
+  margin-bottom: 4px;
+  font-weight: 500;
+  font-size: var(--fs-13-5);
+}
+
+.pollQ {
+  font-weight: 500;
+  font-size: var(--fs-13-5);
+}
+
+.pollOption {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 12px;
+  text-align: left;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--panel);
+  font-size: var(--fs-13);
+}
+
+/* Pilihan polling: tanpa efek hover. */
+
+.pollRow {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: var(--fs-13);
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Pilihan sendiri tidak perlu diklik lagi. */
+.pollMine {
+  cursor: default;
+}
+
+.pollRow > div:first-child {
+  display: flex;
+  justify-content: space-between;
+}
+
+.pollRow b {
+  font-weight: 500;
+}
+
+/* Batang hasil polling: tiap pilihan berwarna; pilihanmu lebih tegas. */
+.pollBar {
+  height: 10px;
+  border-radius: 5px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.pollBar span {
+  display: block;
+  height: 100%;
+  /* Efek slider: bar tumbuh dari 0 saat hasil muncul, dan bergeser saat pilihan diganti. */
+  transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: pollGrow 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  border-radius: 4px;
+  background-color: color-mix(in srgb, var(--c) 45%, var(--panel));
+}
+
+.pollMine .pollBar span {
+  /* Pilihan sendiri: biru penuh polos (tanpa garis-garis). */
+  background-color: var(--c);
+}
+
+.pollMine > div:first-child {
+  font-weight: 500;
+}
+
+.pollYou {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: 8px;
+  padding: 1px 7px;
+  border-radius: 99px;
+  font-size: var(--fs-11);
+  font-weight: 500;
+  color: var(--c);
+  background: color-mix(in srgb, var(--c) 14%, var(--panel));
+}
+
+@media (min-width: 640px) {
+  .product:not(.productCompact) {
+    grid-template-columns: 160px minmax(0, 1fr) auto;
+  }
+}
+
+/* Elemen khusus HP / desktop di kartu produk terkait. */
+.onlyMobile {
+  display: contents;
+}
+
+.onlyDesktop {
+  display: none;
+}
+
+/* HP: gambar di kiri, nama + harga lalu upvote di bawah harga di kolom kanan. */
+@media (max-width: 767px) {
+  .product,
+  .productCompact,
+  .product:not(.productCompact) {
+    grid-template-columns: 104px minmax(0, 1fr);
+    column-gap: 12px;
+    row-gap: 8px;
+  }
+
+  .productImage {
+    grid-row: span 2;
+  }
+
+  .productBody {
+    align-self: end;
+  }
+
+  .productUpvote {
+    align-self: start;
+  }
+}
+
+@media (min-width: 768px) {
+  .onlyMobile,
+  .product .productImage .hideDesktop {
+    display: none;
+  }
+
+  .onlyDesktop {
+    display: contents;
+  }
+}
+
+@media (max-width: 767px) {
+  .productUpvote :global(button) {
+    min-height: 32px;
+  }
+}
+
+/* Label populer di samping foto: ukuran stiker sama dengan label di kartu produk (12px). */
+.productBody :global(span[title]) {
+  padding: 4px 8px;
+  font-size: 12px;
+  /* Jarak ke nama produk 4px → 8px (pembungkus memakai display: contents, jadi margin di sini). */
+  margin-bottom: 4px;
+}
+
+/* Jarak antarpostingan 20px (Beranda: section ber-gap 12px, ditambah 8px). */
+.post + .post {
+  margin-top: 8px;
+}
+
+/* Daftar postingan (Beranda, detail bisnis): 2 kolom, jarak 20px ke samping & bawah. */
+.postGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.postGrid > .post + .post,
+.postCol > .post + .post {
+  margin-top: 0;
+}
+
+.postCol {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+@media (min-width: 768px) {
+  .postGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* HP: upvote di kanan, sejajar tengah dengan nama & harga produk. */
+@media (max-width: 767px) {
+  .product,
+  .productCompact,
+  .product:not(.productCompact) {
+    grid-template-columns: 104px minmax(0, 1fr) auto;
+  }
+
+  .productImage {
+    grid-row: auto;
+  }
+
+  .productBody,
+  .productUpvote {
+    align-self: center;
+  }
+}
+
+/* HP: produk tertaut populer → label populer di atas nama (bukan di foto), semua rata tengah. */
+@media (max-width: 767px) {
+  .productBody > .onlyDesktop {
+    display: flex;
+  }
+
+  .product .productImage .hideDesktop {
+    display: none;
+  }
+}
+
+@keyframes pollGrow {
+  from {
+    width: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pollBar span {
+    transition: none;
+    animation: none;
+  }
+}
+
+/* Teks label populer di produk tertaut: di HP cukup ikon + #N. */
+@media (max-width: 767px) {
+  .rankLabel {
+    display: none;
+  }
+}
+
+/* Nama + harga produk tertaut: di desktop tidak mengubah susunan. */
+.productMain {
+  display: contents;
+}
+
+/*
+ * HP: label populer di atas nama; upvote sejajar tengah dengan nama + harga saja
+ * (bukan dengan label). Label + nama + harga rata tengah terhadap foto.
+ */
+@media (max-width: 767px) {
+  .product,
+  .productCompact,
+  .product:not(.productCompact) {
+    /* Label + nama + harga rata tengah ke foto; upvote sejajar label (atau nama + harga). */
+    grid-template-rows: 1fr auto auto 1fr;
+    grid-template-areas:
+      "img . ."
+      "img tag tagup"
+      "img main up"
+      "img . .";
+    row-gap: 0;
+  }
+
+  .product .productImage {
+    grid-area: img;
+  }
+
+  .product .productBody {
+    display: contents;
+  }
+
+  .product .productTag {
+    grid-area: tag;
+    justify-self: start;
+    align-self: center;
+    margin-bottom: 4px;
+  }
+
+
+  .productMain {
+    grid-area: main;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .product .productUpvote {
+    grid-area: up;
+    align-self: center;
+  }
+
+  /* Ada label populer: upvote pindah ke pojok kanan, sejajar tengah dengan label. */
+  .product:has(.productTag) .productUpvote {
+    grid-area: tagup;
+    align-self: center;
+    /* Titik tengah upvote = titik tengah label (label punya jarak bawah 4px). */
+    margin-bottom: 4px;
+  }
+
+  .productMain {
+    align-self: center;
+  }
+
+  /* Caption, judul & opsi polling 14px di HP. */
+  .caption,
+  .poll legend,
+  .pollOption,
+  .pollRow {
+    font-size: 14px;
+  }
+}
+
+/* Caption panjang: 2 baris, lalu "… baca selengkapnya" biru di ujung baris kedua. */
+.captionWrap {
+  position: relative;
+}
+
+.captionClamp {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+
+.captionMore {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  padding: 0 0 0 28px;
+  border: 0;
+  background: linear-gradient(90deg, transparent, var(--panel) 24px);
+  font: inherit;
+  font-size: var(--fs-14);
+  line-height: 1.55;
+  color: var(--fg);
+  cursor: pointer;
+}
+
+.captionMore span {
+  color: var(--blue);
+  font-weight: 500;
+}
+
+.captionMore:hover span {
+  text-decoration: underline;
+}
+
+/* Web: bila ada label populer di atas nama produk, tombol upvote ikut turun supaya
+   tengahnya sejajar dengan nama + harga (bukan dengan label + nama + harga).
+   Label 26px + jarak ±8px → margin 34px menggeser tengah tombol 17px. */
+@media (min-width: 768px) {
+  .product:has(.productBody span[title]) .productUpvote {
+    margin-top: 34px;
+  }
+}

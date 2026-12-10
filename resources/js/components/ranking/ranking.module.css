@@ -1,0 +1,183 @@
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  /* Drop shadow tipis supaya kartu tidak hanya bergaris abu-abu. */
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 2px 8px -2px rgba(16, 24, 40, 0.07);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 12px;
+  border-top: 1px solid var(--line);
+}
+
+.row:first-child {
+  border-top: 0;
+}
+
+/* Kolom peringkat: label stiker piala + #N, rata kiri supaya sejajar antarbaris. */
+.n {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.n > * {
+  padding: 4px 8px;
+  font-size: 12px;
+}
+
+.mid {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  text-align: left;
+  text-decoration: none;
+}
+
+.mid > span:last-child {
+  min-width: 0;
+  flex: 1;
+}
+
+.mid b {
+  display: block;
+  font-weight: 600;
+  font-size: var(--fs-14);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mid small {
+  display: block;
+  /* Jarak judul ke deskripsi disamakan dengan kartu Voucher Drop di Beranda. */
+  margin-top: 2.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.code {
+  flex: none;
+  /* Sama dengan foto produk di Popular Today (48px, sudut 10px). */
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background-color: var(--c);
+  color: #fff;
+  font-size: var(--fs-11);
+  font-weight: 600;
+}
+
+.value {
+  font-size: var(--fs-13-5);
+  font-weight: 500;
+  text-align: right;
+}
+
+.value small {
+  color: var(--muted);
+  font-weight: 400;
+  font-size: var(--fs-11-5);
+}
+
+
+
+/* Papan kosong / Stand Populer sebelum hari acara: ilustrasi + ajakan. */
+/* Foto produk + logo brand kotak (bingkai putih) di pojok kanan bawah. */
+.thumb {
+  position: relative;
+  flex: none;
+  /* Jarak ekstra ke teks supaya logo yang menumpang tidak menempel ke nama produk. */
+  margin-right: 6px;
+}
+
+/* Foto produk di daftar ranking sedikit lebih besar dari ukuran "sm" (40px). */
+.thumb > div {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+}
+
+.thumbLogo {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  overflow: hidden;
+  border-radius: 6px;
+  border: 2px solid #fff;
+  background: var(--sunken);
+  font-size: var(--fs-10);
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.thumbLogo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Teks ke tombol vote 8px (gap kolom 10px - 2px). Tombol vote yang melebar tetap
+   menjaga padding kanan; nama & deskripsi yang menabrak dipotong "...". */
+.row > :last-child {
+  margin-left: -2px;
+}
+
+/* HP: logo brand di foto lebih besar & sedikit ke kiri; jarak ke teks tetap. */
+@media (max-width: 767px) {
+  .thumbLogo {
+    width: 28px;
+    height: 28px;
+    right: -5px;
+    bottom: -6px;
+  }
+}
+
+/* Stand Populer: jumlah check-in sebagai label putih bergaris abu + bayangan. */
+.checkins {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  box-sizing: border-box;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 2px 6px -2px rgba(16, 24, 40, 0.12);
+  font-size: var(--fs-13);
+  white-space: nowrap;
+}
+
+.checkins > svg {
+  color: var(--muted);
+}
+
+.checkins > b {
+  font-weight: 600;
+}
+
+/* HP: tinggi label check-in mengikuti tombol upvote di HP (32px). */
+@media (max-width: 767px) {
+  .checkins {
+    min-height: 32px;
+  }
+}

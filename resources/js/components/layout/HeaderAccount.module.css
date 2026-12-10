@@ -1,0 +1,65 @@
+.icon {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line-strong);
+  border-radius: 11px;
+  box-shadow: var(--shadow);
+}
+
+.acct {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 3px 10px 3px 3px;
+  border: 1px solid var(--line-strong);
+  border-radius: 11px;
+  box-shadow: var(--shadow);
+  text-decoration: none;
+}
+
+.acct b {
+  font-weight: 500;
+  font-size: var(--fs-13);
+  max-width: 14ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.acct:not(:has(.av)) {
+  padding: 0 14px;
+}
+
+.av {
+  width: 32px;
+  height: 32px;
+  /* Kotak (bukan lingkaran), gaya Passport dari avatar.module.css. */
+  border-radius: 8px;
+  font-size: var(--fs-13);
+}
+
+@media (max-width: 420px) {
+  .acct b:not(:only-child) {
+    display: none;
+  }
+
+  /* Kotak akun = gradasi + inisial langsung (tanpa lingkaran di dalamnya). */
+  /* Kotak akun = inisial langsung di kotak, gradasi seperti ikon kartu pintasan + grid tipis. */
+  .acct:has(.av) {
+    width: 40px;
+    padding: 0;
+    overflow: hidden;
+    border-color: var(--line);
+  }
+
+  .acct .av {
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    box-shadow: none;
+    font-size: 15px;
+  }
+}

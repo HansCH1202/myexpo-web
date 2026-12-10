@@ -1,0 +1,133 @@
+/* Banner judul: kartu putih, gradasi & grid tipis dari pojok kiri atas (sama dengan sisi pengunjung). */
+.intro {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 20px 24px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(70% 110% at 0% 0%, color-mix(in srgb, var(--blue) 10%, transparent) 0%, transparent 70%),
+    #fff;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 2px 8px -2px rgba(16, 24, 40, 0.07);
+}
+
+.intro::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--blue) 5%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--blue) 5%, transparent) 1px, transparent 1px);
+  background-size: 28px 28px;
+  -webkit-mask-image: radial-gradient(60% 100% at 0% 0%, #000 0%, transparent 70%);
+  mask-image: radial-gradient(60% 100% at 0% 0%, #000 0%, transparent 70%);
+}
+
+@media (max-width: 639px) {
+  .intro {
+    padding: 16px;
+  }
+}
+
+/* Area QR: tanpa bingkai; gradasi biru + grid di tengah (seperti Pindai pengunjung). */
+.sheet {
+  gap: 10px;
+  color: #111;
+}
+
+.sheet.sheet {
+  padding: 24px 16px;
+  background: radial-gradient(44% 46% at 50% 50%, color-mix(in srgb, var(--blue) 30%, transparent) 0%, color-mix(in srgb, var(--blue) 10%, transparent) 60%, transparent 100%);
+}
+
+.sheet.sheet::before {
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--blue) 18%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--blue) 18%, transparent) 1px, transparent 1px);
+  -webkit-mask-image: radial-gradient(44% 48% at 50% 50%, #000 35%, transparent 100%);
+  mask-image: radial-gradient(44% 48% at 50% 50%, #000 35%, transparent 100%);
+}
+
+.title {
+  font-size: var(--fs-22);
+  font-weight: 600;
+}
+
+/* Nama bisnis lebih dekat ke judul "Check-in di sini!". */
+.stand {
+  margin-top: -6px;
+  font-size: var(--fs-15);
+}
+
+/* QR di atas alas putih (tanpa garis) supaya tetap kontras dan mudah dipindai di atas gradasi. */
+.qr {
+  padding: 10px;
+  margin: 6px 0;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 8px 24px -8px rgba(16, 24, 40, 0.16);
+}
+
+.hint {
+  font-size: 12px;
+  color: #555;
+}
+
+@media print {
+  .noPrint {
+    display: none;
+  }
+}
+
+/* Deskripsi banner satu baris (tanpa batas lebar bawaan). */
+.intro p {
+  max-width: none;
+}
+
+/*
+ * Saat dicetak: hanya area QR (judul, nama stan, QR + logo, petunjuk) yang tampil.
+ * Header aplikasi, sidebar, dan banner disembunyikan. Margin halaman 0 supaya browser
+ * tidak menambahkan tanggal/judul/alamat di tepi kertas; jarak tepi diberi lewat padding.
+ */
+@media print {
+  @page {
+    margin: 0;
+  }
+
+  :global(body *) {
+    visibility: hidden;
+  }
+
+  .sheet,
+  .sheet * {
+    visibility: visible;
+  }
+
+  /* Satu halaman penuh; QR dan teks di tengah kertas (vertikal & horizontal). */
+  .sheet.sheet {
+    position: fixed;
+    inset: 0;
+    justify-content: center;
+    height: 100vh;
+    margin: 0;
+    padding: 12mm;
+    border-radius: 0;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+
+/* Layar: area QR mengisi sisa tinggi halaman, isi di tengah vertikal & horizontal. */
+@media screen {
+  div:has(> .sheet) {
+    flex: 1 0 auto;
+  }
+
+  .sheet.sheet {
+    flex: 1 0 auto;
+    justify-content: center;
+  }
+}

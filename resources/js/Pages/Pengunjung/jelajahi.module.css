@@ -1,0 +1,262 @@
+.search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 46px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--muted);
+}
+
+.search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: none;
+  outline: none;
+  font-size: var(--fs-13-5); /* ukuran body text, HP & desktop */
+  color: var(--fg);
+}
+
+.search input::placeholder {
+  color: var(--faint);
+}
+
+@media (min-width: 768px) {
+  /* Desktop: kolom cari di kanan, sejajar tengah dengan judul + deskripsi. */
+  .search {
+    height: 42px;
+    width: 340px;
+  }
+
+}
+
+.search:focus-within {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: var(--fs-13);
+  color: var(--muted);
+}
+
+.summary b {
+  color: var(--fg);
+  font-weight: 500;
+}
+
+/* Latar area utama halaman Jelajahi: abu-abu sangat muda. */
+:global(main):has(.search) {
+  background: #f9f9f9;
+}
+
+/* Pagination: menempel di bawah layar saat menggulir, lalu diam di akhir daftar produk. */
+.pager {
+  position: sticky;
+  bottom: 16px;
+  z-index: 5;
+  display: flex;
+  justify-content: center;
+  margin-top: 20px;
+  pointer-events: none;
+}
+
+.pagerBar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: var(--panel);
+  box-shadow: 0 8px 24px -10px rgba(24, 24, 27, 0.25);
+  pointer-events: auto;
+}
+
+.pagerNum,
+.pagerStep {
+  min-width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  padding: 0 8px;
+  border-radius: 9px;
+  font-size: var(--fs-13-5);
+  font-weight: 500;
+  color: var(--fg);
+  text-decoration: none;
+}
+
+.pagerNum:hover,
+a.pagerStep:hover {
+  background: var(--sunken);
+}
+
+.pagerOn,
+.pagerOn:hover {
+  background: var(--solid-bg);
+  color: var(--solid-fg);
+}
+
+/* Tombol panah yang tidak bisa dipakai (halaman pertama/terakhir). */
+span.pagerStep {
+  color: var(--faint);
+}
+
+.pagerGap {
+  min-width: 20px;
+  text-align: center;
+  color: var(--faint);
+}
+
+/* Panah "sebelumnya" = ikon panah kanan yang dibalik. */
+.flip svg {
+  transform: scaleX(-1);
+}
+
+/* HP: di atas navigasi bawah. */
+@media (max-width: 767px) {
+  .pager {
+    bottom: calc(var(--bottom-nav-h) + 12px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* Baris filter: di HP bertumpuk (filter lalu jumlah produk), seperti sebelumnya. */
+.filterBar {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  /* Jarak ke kartu produk 40px (main memberi 16px). */
+  margin-bottom: 24px;
+}
+
+/*
+ * Layar lebar: jumlah produk sejajar di kiri, filter kategori di
+ * pojok kanan.
+ */
+@media (min-width: 1024px) {
+  .filterBar {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+  }
+
+  .filterBar > .summaryWide {
+    order: -1;
+    flex: none;
+    justify-content: flex-start;
+    /* Huruf sama dengan pilihan kategori (Inter, tanpa rapatan), ukuran 16px. */
+    font-size: var(--fs-16);
+  }
+
+  .filterBar > .catChips {
+    min-width: 0;
+  }
+
+  .filterBar > .catChips [role="group"] {
+    justify-content: flex-end;
+  }
+}
+
+/* "Ditemukan": di HP di luar kotak filter, di layar lebar di dalamnya. */
+@media (min-width: 768px) {
+  .summaryNarrow {
+    display: none;
+  }
+}
+
+/* Kategori: chip di layar lebar, dropdown di HP. */
+.catSelect {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .catChips {
+    display: none;
+  }
+
+  .catSelect {
+    display: block;
+  }
+
+  /* Kotak filter hanya berisi dropdown; jarak ke teks "Ditemukan" 16px (dari main). */
+  .filterBar {
+    margin-bottom: 0;
+  }
+
+  /* "Ditemukan" di kiri, jumlah di pojok kanan; 14px, terpisah dari dropdown; 16px ke kartu (dari main). */
+  .summaryNarrow {
+    font-size: 14px;
+  }
+
+  .summaryLabel {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .summaryCount {
+    flex: none;
+  }
+
+  .summaryWide {
+    display: none !important;
+  }
+
+  /* Dropdown kategori: sudut, teks & ikon sama dengan kolom cari; tetap bergaris tipis + bayangan. */
+  .catSelect button[aria-haspopup] {
+    min-height: 40px;
+    gap: 10px;
+    font-size: 14px;
+    border-color: var(--line);
+    border-radius: 12px;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 2px 8px -2px rgba(16, 24, 40, 0.07);
+  }
+
+  /* Pilihan saat dibuka: 14px, sama dengan tombol dropdown. */
+  .catSelect [role="option"] {
+    font-size: 14px;
+  }
+}
+
+/* HP, halaman berdropdown kategori: pemisah ke dropdown 8px lebih rapat (22px). */
+@media (max-width: 767px) {
+  .dividerTight.dividerTight {
+    margin-bottom: 6px;
+  }
+}
+
+/* Catatan kategori Demo Apps, di bawah daftar produk / kartu kosong. */
+/* Gaya kartu sama dengan EmptyCard (panel, garis, bayangan, cahaya biru tipis). */
+.demoNote {
+  --c: var(--blue);
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: -8px 0 0; /* gap main 16px - 8px = jarak 8px */
+  padding: 14px 16px;
+  background:
+    radial-gradient(60% 120% at 50% 0%, color-mix(in srgb, var(--c) 10%, transparent), transparent 72%),
+    var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 2px 8px -2px rgba(16, 24, 40, 0.07);
+  color: var(--fg);
+  font-size: var(--fs-14, 14px);
+  line-height: 1.5;
+}
+
+.demoNote svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--c);
+}

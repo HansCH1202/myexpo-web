@@ -1,0 +1,419 @@
+/* Profil bisnis versi kartu: kiri identitas (banner + foto), kanan keterangan. */
+.root {
+  container-type: inline-size;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+@container (min-width: 560px) {
+  .grid {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    align-items: start;
+  }
+}
+
+/* --- Kartu identitas -------------------------------------------------------- */
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border-radius: var(--radius-lg);
+  text-align: center;
+  /* Tanpa bingkai putih. Latar: gradasi biru dari tengah + pola kotak-kotak tipis yang memudar dari tengah. */
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 24px 16px;
+  background:
+    /* closest-side: gradasi habis sebelum tepi, jadi batas wadah tidak terlihat. */
+    radial-gradient(closest-side at 50% 50%, color-mix(in srgb, var(--blue) 14%, transparent) 0%, transparent 100%);
+}
+
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--blue) 8%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--blue) 8%, transparent) 1px, transparent 1px);
+  background-size: 28px 28px;
+  background-position: center;
+  /* Grid hanya di tengah, memudar habis sebelum tepi wadah. */
+  -webkit-mask-image: radial-gradient(closest-side at 50% 50%, #000 20%, transparent 100%);
+  mask-image: radial-gradient(closest-side at 50% 50%, #000 20%, transparent 100%);
+}
+
+.banner {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 1;
+  overflow: hidden;
+  border-radius: 10px;
+  background-color: color-mix(in srgb, var(--c) 22%, var(--panel));
+  background-image: repeating-linear-gradient(
+    -45deg,
+    color-mix(in srgb, var(--c) 18%, transparent) 0 2px,
+    transparent 2px 7px
+  );
+}
+
+.banner img,
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.avatar {
+  width: 84px;
+  height: 84px;
+  margin-top: -42px;
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 4px solid var(--panel);
+  border-radius: 50%;
+  background: var(--c);
+  color: #fff;
+  font-size: var(--fs-26);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.identity {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 8px 0;
+}
+
+.identity h1,
+.identity h2 {
+  font-size: var(--fs-20);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--fs-13);
+  color: var(--muted);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.links {
+  width: 100%;
+  display: flex;
+  /* Instagram & WhatsApp sebaris (2 kolom). */
+  flex-direction: row;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 0 8px;
+}
+
+.links a {
+  flex: 1 1 0;
+  min-width: 0;
+  border-radius: var(--radius);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* --- Kolom keterangan ------------------------------------------------------- */
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 4px 2px;
+}
+
+.tagline {
+  /* Seukuran deskripsi, warna tetap gelap. */
+  font-size: var(--fs-13-5);
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+
+.desc {
+  font-size: var(--fs-13-5);
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  font-size: var(--fs-12-5);
+  color: var(--muted);
+}
+
+.boxH {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--fg);
+  font-size: var(--fs-13-5);
+}
+
+.boxH b {
+  font-weight: 500;
+}
+
+/* Status stan (elemen ke-3, hanya saat hari acara) didorong ke kanan. */
+.boxH > :nth-child(3) {
+  margin-left: auto;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.section h3 {
+  font-size: var(--fs-13);
+  font-weight: 500;
+}
+
+.vouchers {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.vouchers li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+
+.vouchers li > small {
+  flex: none;
+  font-size: var(--fs-11-5);
+  color: var(--muted);
+}
+
+.vIcon {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  color: var(--orange);
+  background: color-mix(in srgb, var(--orange) 14%, var(--panel));
+}
+
+.vBody {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.vBody b {
+  font-size: var(--fs-13);
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vBody small {
+  font-size: var(--fs-11-5);
+  color: var(--muted);
+}
+
+.placeholder {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius);
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.placeholder svg {
+  flex: none;
+  color: var(--orange);
+}
+
+.placeholder b {
+  display: block;
+  color: var(--fg);
+  font-size: var(--fs-13);
+  font-weight: 500;
+}
+
+.actions {
+  width: 100%;
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 0 8px;
+}
+
+.actions > * {
+  flex: 1;
+  border-radius: var(--radius);
+}
+
+.actions + .links {
+  margin-top: 8px;
+}
+
+/* Foto profil + label kode stan (overlay di tengah bawah, seperti logo di papan ranking). */
+.avatarWrap {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  margin-top: -42px;
+}
+
+.avatarWrap .avatar {
+  margin-top: 0;
+}
+
+.standTag {
+  position: absolute;
+  left: 50%;
+  bottom: -8px;
+  transform: translateX(-50%);
+  min-width: 36px;
+  padding: 2px 8px;
+  border: 2px solid var(--panel);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--c) 24%, #fff);
+  color: color-mix(in srgb, var(--c) 55%, #3b3530);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.avatarWrap + .identity {
+  margin-top: 8px;
+}
+
+.sectionH {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  /* Judul ke kartu voucher 16px, sama dengan Katalog (8 gap section + 8). */
+  margin-bottom: 8px;
+}
+
+/* Pemisah di kolom kanan: garis berjarak 30px dari teks di atas & judul di bawah (gap kolom 12 + 18). */
+.divider > * {
+  margin: 24px 0 22px; /* atas sama dengan pemisah Katalog; bawah: 22 + jarak section 8 = 30px */
+}
+
+.sectionH h3 {
+  font-size: var(--fs-18);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+/* Isi kartu profil: di tengah, lebar tetap seperti kolom kartu sebelumnya. */
+.inner {
+  width: 100%;
+  max-width: 460px;
+  /* Kartu utama di tengah: putih + bayangan tipis. */
+  padding: 8px 8px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05), 0 8px 24px -8px rgba(16, 24, 40, 0.14);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Tagline + deskripsi di dalam kartu, rata tengah. */
+.about {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 14px;
+  padding: 0 8px;
+}
+
+/* HP: pemisah di bawah kartu profil 24px ke atas & 20px ke bawah. */
+@media (max-width: 767px) {
+  .divider > * {
+    margin: 24px 0 12px;
+  }
+}
+
+/* Status stan (hari acara) di bawah logo, menimpa tepi bawah foto dengan garis putih. */
+.statusOnLogo {
+  position: absolute;
+  left: 50%;
+  /* Tengah label sedikit di atas tepi bawah logo. */
+  bottom: -5px;
+  transform: translateX(-50%);
+  display: flex;
+}
+
+.statusOnLogo > span {
+  border: 2px solid var(--panel);
+  white-space: nowrap;
+}
+
+.avatarWrap:has(.statusOnLogo) + .identity {
+  margin-top: 6px;
+}
+
+/* Logo bisnis kotak bersudut (bukan lingkaran), di semua ukuran layar. */
+.avatar {
+  border-radius: 20px;
+}
+
+/* Label status di bawah logo: teks 10px (mengalahkan ukuran 12px dari tagRow). */
+.statusOnLogo.statusOnLogo > span {
+  font-size: 10px;
+  line-height: 14px;
+  padding: 1px 6px;
+}
+
+/* Teks label status tepat di tengah tinggi label. */
+.statusOnLogo.statusOnLogo > span {
+  display: inline-flex;
+  align-items: center;
+}

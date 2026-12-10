@@ -1,0 +1,41 @@
+/*
+ * Area kamera: mengisi sisa tinggi layar (main = kolom flex) sehingga kamera & catatan tepat
+ * di tengah. Bila isinya lebih tinggi dari layar, area ikut memanjang dan halaman bisa digulir.
+ */
+.stage {
+  flex: 1 0 auto;
+  justify-content: center;
+  gap: 14px;
+  /* Atas & bawah sama (16px) supaya kotak kamera tepat di tengah antara kartu judul & navbar. */
+  padding: 16px;
+}
+
+.stage > * {
+  width: 100%;
+  max-width: 520px;
+}
+
+.note {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* Gradasi & grid lebih jelas, melebar ke kiri-kanan, habis sebelum tepi wadah. */
+.stage.stage {
+  background: radial-gradient(44% 40% at 50% 50%, color-mix(in srgb, var(--blue) 34%, transparent) 0%, color-mix(in srgb, var(--blue) 12%, transparent) 60%, transparent 100%);
+}
+
+.stage.stage::before {
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--blue) 20%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--blue) 20%, transparent) 1px, transparent 1px);
+  -webkit-mask-image: radial-gradient(44% 42% at 50% 50%, #000 35%, transparent 100%);
+  mask-image: radial-gradient(44% 42% at 50% 50%, #000 35%, transparent 100%);
+}
+
+/* Deskripsi banner satu baris di layar lebar (tanpa batas lebar teks). */
+.intro p {
+  max-width: none;
+}

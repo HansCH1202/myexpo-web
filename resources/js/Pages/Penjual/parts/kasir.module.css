@@ -1,0 +1,790 @@
+.catalog {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-height: 76px;
+  padding: 12px;
+  text-align: left;
+  background: var(--panel);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+}
+
+.tile b {
+  font-weight: 500;
+  font-size: var(--fs-14);
+  line-height: 1.3;
+  padding-right: 24px;
+}
+
+.tile span {
+  color: var(--muted);
+  font-size: var(--fs-13);
+}
+
+.tile small {
+  color: var(--down);
+  font-size: var(--fs-11-5);
+}
+
+.tile:disabled {
+  opacity: 0.5;
+}
+
+.tile:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.tileOn {
+  border-color: var(--fg);
+  box-shadow: inset 0 0 0 1px var(--fg);
+}
+
+.badge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 6px;
+  display: grid;
+  place-items: center;
+  border-radius: 99px;
+  background: var(--solid-bg);
+  color: var(--solid-fg) !important;
+  font-size: 12px !important;
+  font-weight: 600;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+}
+
+.lines {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.lines li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "name total"
+    "stepper stepper";
+  gap: 6px 10px;
+  align-items: center;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.lines li:first-child {
+  border-top: 0;
+}
+
+.lineName {
+  grid-area: name;
+  min-width: 0;
+}
+
+.lineName b {
+  display: block;
+  font-weight: 500;
+}
+
+.lineName small {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.lineTotal {
+  grid-area: total;
+  font-weight: 500;
+}
+
+.stepper {
+  grid-area: stepper;
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.stepper button {
+  width: 44px;
+  height: 40px;
+  font-size: var(--fs-20);
+  line-height: 1;
+}
+
+.stepper button:hover {
+  background: var(--sunken);
+}
+
+.stepper span {
+  min-width: 36px;
+  text-align: center;
+  font-weight: 500;
+}
+
+.voucher {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.codeRow {
+  display: flex;
+  gap: 8px;
+}
+
+.codeRow input {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.06em;
+}
+
+.preview {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--up) 40%, var(--line));
+  border-radius: 10px;
+  background: var(--up-bg);
+}
+
+.previewBad {
+  border-color: color-mix(in srgb, var(--down) 40%, var(--line));
+  background: var(--down-bg);
+}
+
+.preview b {
+  font-weight: 500;
+}
+
+.preview small {
+  font-size: var(--fs-12-5);
+}
+
+.warn {
+  color: var(--down);
+  font-size: 12px;
+}
+
+.methods {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+  padding: 3px;
+  background: var(--sunken);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.method {
+  min-height: 44px;
+  border-radius: 9px;
+  color: var(--muted);
+  font-size: var(--fs-14);
+}
+
+.methodOn {
+  background: var(--panel);
+  color: var(--fg);
+  font-weight: 500;
+  box-shadow: var(--shadow);
+}
+
+.sum {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line-strong);
+}
+
+.sum div {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--fs-14);
+  color: var(--muted);
+}
+
+.sum dd {
+  margin: 0;
+}
+
+.total {
+  color: var(--fg) !important;
+  font-size: var(--fs-18) !important;
+  font-weight: 600;
+}
+
+.save {
+  min-height: 52px;
+  font-size: var(--fs-15);
+}
+
+.sales {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.sales li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.sales li:first-child {
+  border-top: 0;
+}
+
+.sales small {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.saleTop {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: var(--fs-13);
+}
+
+.saleTop span {
+  color: var(--muted);
+}
+
+.saleActions {
+  display: flex;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.cancelled b {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+
+@media (min-width: 768px) {
+  .catalog {
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  }
+
+  .lines li {
+    grid-template-columns: minmax(0, 1fr) auto 110px;
+    grid-template-areas: "name stepper total";
+  }
+
+  .lineTotal {
+    text-align: right;
+  }
+}
+
+/* Tata letak: HP = katalog, keranjang, transaksi. Desktop = keranjang di kanan. */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "catalog"
+    "cart"
+    "tx";
+  gap: 12px;
+  align-items: start;
+}
+
+.areaCatalog {
+  grid-area: catalog;
+}
+
+.areaCart {
+  grid-area: cart;
+}
+
+.areaTx {
+  grid-area: tx;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+@media (min-width: 1100px) {
+  .layout {
+    grid-template-columns: minmax(0, 1.3fr) minmax(320px, 1fr);
+    /* Baris kedua fleksibel: tinggi keranjang (yang membentang 2 baris) tidak
+       lagi melebarkan baris katalog, jadi "Transaksi hari ini" tetap menempel
+       di bawah katalog. */
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      "catalog cart"
+      "tx cart";
+  }
+}
+
+/* Ringkasan transaksi di dialog Ubah / Batalkan */
+.saleBox {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--sunken);
+}
+
+.saleBox small {
+  color: var(--muted);
+  font-size: var(--fs-12-5);
+}
+
+/* Voucher yang sudah dipasang: cukup nama voucher. */
+.applied {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.applied li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 8px 8px 12px;
+  border: 1px solid color-mix(in srgb, var(--up) 40%, var(--line));
+  border-radius: 10px;
+  background: var(--up-bg);
+  font-size: var(--fs-13-5);
+}
+
+.applied li > svg {
+  flex: none;
+  color: var(--up);
+}
+
+.applied b {
+  flex: 1;
+  min-width: 0;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.remove {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  color: var(--muted);
+}
+
+.remove:hover {
+  background: var(--panel);
+  color: var(--fg);
+}
+
+/* Kasir sebelum acara: placeholder dengan ilustrasi */
+
+/* Katalog kasir: foto kecil di kiri, nama & harga di kanannya (seperti baris keranjang). */
+.tile.tile {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  /* Tinggi ubin mengikuti isi (foto 44px + padding 6px). */
+  min-height: 0;
+  padding: 6px;
+}
+
+/* Nama produk satu baris; kepanjangan jadi "…". */
+.tile .tileText b {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  padding-right: 0;
+  color: var(--fg);
+}
+
+/* Produk yang sudah ada di keranjang: garis biru. */
+.tileOn.tileOn {
+  border-color: var(--blue);
+  box-shadow: inset 0 0 0 1px var(--blue);
+}
+
+/* Katalog kasir: 3 produk per baris di layar lebar. */
+@media (min-width: 768px) {
+  .catalog.catalog {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.tileImg {
+  flex: none;
+}
+
+.tileImg > div {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+}
+
+.tileText {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.tile .tileText > span {
+  color: var(--muted);
+  font-size: var(--fs-13);
+}
+
+/* Jumlah di keranjang menempel di pojok kanan atas ubin. */
+.tile .badge {
+  z-index: 1;
+}
+
+/* Daftar transaksi: harga lebih rapat ke daftar item. */
+.sales li {
+  gap: 0;
+}
+
+/* "Total transaksi: Rp…" di kanan judul, gaya sama dengan judul kartu. */
+.txTotal {
+  margin-left: auto;
+}
+
+/* Daftar transaksi: judul & keterangan 2px lebih besar. */
+.sales .saleTop {
+  align-items: center;
+  font-size: calc(var(--fs-13) + 2px);
+}
+
+.sales small {
+  font-size: 14px;
+}
+
+/* Jam lalu tombol Batalkan di pojok kanan. */
+.saleRight {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Jumlah di keranjang: bulatan biru di pojok ubin, tidak menutupi nama produk. */
+.tile .badge.badge {
+  top: -7px;
+  right: -7px;
+  min-width: 22px;
+  height: 22px;
+  background: var(--blue);
+  color: #fff !important;
+}
+
+/* Transaksi hari ini: jam 14px; daftar item 1px lebih rapat ke harga. */
+.saleRight > span {
+  font-size: 14px;
+}
+
+.sales li > small:first-of-type {
+  margin-top: 2px;
+}
+
+/* Voucher terpasang: kartu putih bergaris abu + bayangan, gradasi & hiasan di pojok kanan atas. */
+.applied li {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(120% 160% at 100% 0%, color-mix(in srgb, var(--blue) 26%, transparent) 0%, color-mix(in srgb, var(--blue) 8%, transparent) 40%, transparent 68%),
+    var(--panel);
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 4px 12px -4px rgba(16, 24, 40, 0.12);
+}
+
+.applied li::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: -1;
+  width: 45%;
+  height: 100%;
+  pointer-events: none;
+  background:
+    radial-gradient(circle 1.6px at 78% 22%, #fff 98%, transparent),
+    radial-gradient(circle 1.8px at 92% 52%, #fff 98%, transparent),
+    radial-gradient(circle 1.4px at 62% 34%, #fff 98%, transparent),
+    radial-gradient(circle 1.5px at 70% 70%, #fff 98%, transparent),
+    radial-gradient(circle 1.5px at 96% 16%, #fff 98%, transparent),
+    radial-gradient(circle 1.3px at 85% 36%, #fff 98%, transparent),
+    linear-gradient(125deg, transparent 52%, rgba(255, 255, 255, 0.75) 52%, rgba(255, 255, 255, 0.75) 60%, transparent 60%),
+    linear-gradient(125deg, transparent 68%, rgba(255, 255, 255, 0.6) 68%, rgba(255, 255, 255, 0.6) 72%, transparent 72%);
+  -webkit-mask-image: radial-gradient(110% 130% at 100% 0%, #000 35%, transparent 80%);
+  mask-image: radial-gradient(110% 130% at 100% 0%, #000 35%, transparent 80%);
+}
+
+.applied li > svg {
+  color: var(--blue);
+}
+
+/* Checkbox "Pembeli pakai voucher": jarak atas & bawah 4px lebih rapat. */
+.voucherCheck {
+  margin: -4px 0;
+}
+
+/* Garis putus-putus di atas Subtotal: jarak atas & bawah +4px. */
+.sum.sum {
+  margin-top: 4px;
+  padding-top: 14px;
+}
+
+/* Transaksi hari ini: jam + Batalkan di kanan, sejajar tengah dengan harga + daftar item. */
+.sales li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 12px;
+}
+
+.sales .saleTop {
+  display: contents;
+}
+
+.sales .saleTop > b {
+  grid-column: 1;
+}
+
+.sales .saleRight {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+}
+
+.sales li > small {
+  grid-column: 1;
+}
+
+/* Daftar item transaksi 12px; info voucher dipisah garis abu tegak. */
+.sales.sales li > small {
+  font-size: 12px;
+}
+
+.saleSep {
+  display: inline-block;
+  width: 1px;
+  height: 11px;
+  margin: 0 8px;
+  background: var(--line-strong);
+  vertical-align: -1px;
+}
+
+/* Dialog Batalkan: jam sejajar tengah dengan harga. */
+.saleBox .saleTop {
+  align-items: center;
+}
+
+/* Catatan dialog Batalkan: ikon info biru di baris pertama. */
+.cancelNote {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.cancelNote > svg {
+  flex: none;
+  color: var(--blue);
+  /* tinggi baris 12px × 1.5 = 18px; ikon 16px → geser 1px agar tengah */
+  margin-top: 1px;
+}
+
+/* Dialog Ubah/Batalkan: jam di kanan, tengah vertikal terhadap harga + item. */
+.saleBox.saleBox {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 12px;
+  row-gap: 4px;
+  align-items: center;
+}
+
+.saleBox .saleTop {
+  display: contents;
+}
+
+.saleBox .saleTop > b {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.saleBox .saleTop > span {
+  grid-column: 2;
+  grid-row: 1 / 3;
+}
+
+.saleBox > small {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+
+/* "Total transaksi:" abu-abu biasa; nominalnya hitam tebal. */
+.txTotal.txTotal {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.txTotal.txTotal > b {
+  font-weight: 600;
+  color: var(--fg);
+}
+
+/* Alasan batal: kotak abu selebar kartu, di bawah harga + item. */
+.sales .reasonBox {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  margin: 8px 0 0;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--sunken);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* Tombol Export PDF di pojok kanan atas judul Kasir. */
+.exportBtn {
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* Voucher ditolak: ikon bulat di kiri pesan. */
+.rejectRow.rejectRow {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+}
+
+.rejectText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.rejectIc {
+  flex: none;
+  display: inline-flex;
+}
+
+/* Warna diredam seperti ikon di dropdown kategori. */
+.rejectOff {
+  color: color-mix(in srgb, var(--down) 70%, #645c52);
+}
+
+.rejectWrong {
+  color: color-mix(in srgb, var(--down) 70%, #645c52);
+}
+
+/* Tab hari jualan di atas kartu transaksi: selebar kartu, tiap hari berbagi lebar sama.
+   Huruf & tinggi sama dengan tab periode Dashboard. */
+.dayTabs > [role="tablist"] {
+  display: flex;
+  flex-wrap: nowrap;
+  width: 100%;
+}
+
+.dayTabs > [role="tablist"] > button {
+  flex: 1;
+  min-width: 0;
+  min-height: 30px;
+  padding: 0 4px;
+  font-size: calc(var(--fs-13) - 2px);
+  white-space: nowrap;
+}
+
+@media (max-width: 767px) {
+  .dayTabs > [role="tablist"] > button {
+    min-height: 29px;
+    font-size: calc(var(--fs-13-5) - 2px);
+  }
+}
+
+/* Bar total yang menempel (HP & tablet, keranjang di bawah katalog). Di atas menu bawah HP. */
+.stickyBar {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(var(--bottom-nav-h) + 10px + env(safe-area-inset-bottom, 0px));
+  z-index: 35;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 8px 8px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: var(--panel);
+  box-shadow: 0 12px 28px -12px rgba(0, 0, 0, 0.35);
+}
+
+.stickyInfo {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  color: inherit;
+  text-decoration: none;
+}
+
+.stickyInfo span {
+  font-size: var(--fs-12, 12px);
+  color: var(--muted);
+}
+
+.stickyInfo b {
+  font-size: var(--fs-16, 16px);
+}
+
+/* Ruang di bawah halaman supaya bar tidak menutupi kartu terakhir. */
+:global(body):has(.stickyBar) main {
+  padding-bottom: 72px;
+}
+
+@media (min-width: 1024px) {
+  .stickyBar {
+    bottom: 16px;
+    left: auto;
+    width: min(420px, calc(100% - 32px));
+  }
+}
+
+@media (min-width: 1100px) {
+  .stickyBar {
+    display: none;
+  }
+}

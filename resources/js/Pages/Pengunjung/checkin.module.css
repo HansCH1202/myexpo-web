@@ -1,0 +1,41 @@
+.result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 24px 16px;
+  text-align: center;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  /* Drop shadow tipis supaya kartu tidak hanya bergaris abu-abu. */
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 2px 8px -2px rgba(16, 24, 40, 0.07);
+}
+
+.icon {
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--up);
+  background: var(--up-bg);
+}
+
+.result h1 {
+  font-size: var(--fs-20);
+  font-weight: 500;
+}
+
+.result p {
+  color: var(--muted);
+  font-size: var(--fs-13-5);
+  max-width: 40ch;
+}
+
+.cta {
+  min-height: 52px;
+  margin-top: 8px;
+  padding: 0 24px;
+  font-size: var(--fs-15);
+}

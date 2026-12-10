@@ -1,0 +1,2008 @@
+/*
+ * Gaya area penjual, diambil dari draft dashboard (draft/penjual.html):
+ * judul halaman + "board" abu-abu berisi kartu putih berbingkai tipis.
+ * Dipakai bersama oleh Dashboard, Profil Bisnis, Produk, Postingan, Voucher, Kasir.
+ */
+
+/* --- Kepala halaman -------------------------------------------------------- */
+.top {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.top h1 {
+  font-size: var(--fs-20);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.top p {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: var(--fs-12-5);
+}
+
+.topR {
+  margin-left: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.phase {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-11-5);
+  font-weight: 500;
+  color: var(--up);
+  background: var(--up-bg);
+  padding: 3px 9px;
+  border-radius: 99px;
+}
+
+.phase::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--up);
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* --- Board & kartu ---------------------------------------------------------- */
+.board {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 10px;
+  background: var(--sunken);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.barR {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+}
+
+.pad {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cardH {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+}
+
+.cardH h2 {
+  font-size: var(--fs-15-5);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.cardH h3 {
+  font-size: var(--fs-14);
+  font-weight: 500;
+}
+
+.cardH > :last-child:not(:first-child) {
+  margin-left: auto;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-11-5);
+  color: var(--muted);
+  background: var(--sunken);
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  padding: 3px 9px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip b {
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.note {
+  margin: auto 0 0;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line-strong);
+  font-size: var(--fs-11-5);
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.hatch {
+  background-image: repeating-linear-gradient(-45deg, var(--hatch) 0 2px, transparent 2px 5px);
+}
+
+/* --- Status stan ------------------------------------------------------------- */
+.stand {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px 12px;
+}
+
+.stand > span {
+  font-size: var(--fs-12-5);
+  color: var(--muted);
+}
+
+.seg {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  padding: 2px;
+  background: var(--sunken);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  flex: 1;
+  min-width: 260px;
+}
+
+.seg button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  border-radius: 8px;
+  font-size: var(--fs-12-5);
+  color: var(--muted);
+}
+
+.seg .segOn {
+  background: var(--panel);
+  color: var(--fg);
+  font-weight: 500;
+  box-shadow: var(--shadow);
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: none;
+  background: var(--c);
+}
+
+/* --- KPI ------------------------------------------------------------------- */
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.kpi {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--line);
+}
+
+.kpi:nth-child(-n + 2) {
+  border-top: 0;
+}
+
+.kpi:nth-child(even) {
+  border-left: 1px solid var(--line);
+}
+
+.kpi:last-child {
+  grid-column: 1 / -1;
+}
+
+.kpiH {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 14px 12px;
+}
+
+.kpiT {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: var(--fs-13);
+  /* Kotak ikon 3px lebih dekat ke tepi atas & kiri kartu; posisi angka di bawahnya tidak berubah. */
+  margin: -3px 0 3px -3px;
+}
+
+/* Ikon kartu angka: kotak hitam timbul, ikon putih. */
+.kpiIcon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  /* Kotak putih bergaris abu dengan bayangan; ikon hitam. */
+  color: #18181b;
+  background: #fff;
+  border: 1px solid var(--line);
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.08), 0 2px 6px -2px rgba(16, 24, 40, 0.1);
+}
+
+/* Judul kartu angka 14px. */
+.kpiT {
+  gap: 8px;
+  font-size: var(--fs-14);
+  font-weight: 600;
+}
+
+/* Isi efek pojok tidak keluar dari sudut bulat kartu. */
+.kpis {
+  overflow: hidden;
+}
+
+/* Kartu angka: cahaya biru + grid tipis di pojok kiri atas. */
+.kpi {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: radial-gradient(80% 100% at 0% 0%, color-mix(in srgb, var(--blue) 16%, transparent) 0%, transparent 72%);
+}
+
+.kpi::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--blue) 12%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--blue) 12%, transparent) 1px, transparent 1px);
+  background-size: 20px 20px;
+  -webkit-mask-image: radial-gradient(65% 95% at 0% 0%, #000 0%, transparent 72%);
+  mask-image: radial-gradient(65% 95% at 0% 0%, #000 0%, transparent 72%);
+}
+
+/* Omzet sebelum hari acara: seluruh kartu jadi empty state berilustrasi (EmptyCard), tanpa bingkai sendiri. */
+.kpiEmptyCell {
+  background: none;
+}
+
+.kpiEmptyCell::before {
+  display: none;
+}
+
+.kpiEmptyCell > div {
+  flex: 1;
+  justify-content: center;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.kpiEmptyCell svg {
+  width: 44px;
+  height: 44px;
+}
+
+.kpiEmptyCell b {
+  font-size: var(--fs-14);
+}
+
+.kpiEmptyCell p {
+  font-size: 12px;
+}
+
+.kpiF {
+  flex-shrink: 0;
+}
+
+
+
+.kpiV {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.kpiV strong {
+  font-size: var(--fs-24);
+  font-weight: 400;
+  letter-spacing: -0.03em;
+}
+
+.kpiV span {
+  font-size: var(--fs-13);
+  color: var(--muted);
+}
+
+.chg {
+  font-size: var(--fs-14) !important;
+  font-weight: 500;
+}
+
+.up {
+  color: var(--up) !important;
+}
+
+.down {
+  color: var(--down) !important;
+}
+
+.kpiF {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 14px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.kpiF b {
+  font-weight: 500;
+  font-size: var(--fs-13);
+  color: var(--fg);
+}
+
+.mid {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--faint);
+}
+
+/* --- Grafik ringkasan aktivitas --------------------------------------------- */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend i {
+  width: 3px;
+  height: 12px;
+  border-radius: 2px;
+}
+
+.chartWrap {
+  overflow-x: auto;
+  /* Ruang untuk label sumbu Y teratas yang berada tepat di garis atas. */
+  padding-top: 12px;
+}
+
+.chart {
+  min-width: 560px;
+  display: grid;
+  /* Kolom sumbu Y selebar angkanya; angka rata kiri, mepet padding kartu. */
+  grid-template-columns: 28px 1fr;
+  grid-template-rows: 200px auto;
+}
+
+.yax {
+  position: relative;
+}
+
+.yax span {
+  position: absolute;
+  left: 0;
+  transform: translateY(50%);
+  font-size: var(--fs-11-5);
+  color: var(--faint);
+}
+
+.plot {
+  position: relative;
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.gl {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px solid var(--line);
+}
+
+.cols {
+  position: absolute;
+  inset: 0;
+  display: flex;
+}
+
+.col {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  position: relative;
+}
+
+.stack {
+  width: min(34px, 70%);
+  display: flex;
+  flex-direction: column-reverse;
+  border-radius: 5px 5px 0 0;
+  overflow: hidden;
+}
+
+.colOn .stack {
+  outline: 1.5px solid var(--fg);
+}
+
+.xax {
+  grid-column: 2;
+  display: flex;
+  padding-top: 8px;
+}
+
+.xax span {
+  flex: 1;
+  text-align: center;
+  font-size: var(--fs-11-5);
+  color: var(--faint);
+}
+
+.xax .xOn {
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.tip {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 140px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: #18181b;
+  color: #fafafa;
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+  font-size: 12px;
+}
+
+.tip .when {
+  color: #a1a1aa;
+  font-size: var(--fs-11);
+  padding-bottom: 5px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.tip div {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.tip i {
+  width: 3px;
+  height: 12px;
+  border-radius: 2px;
+}
+
+.tip b {
+  margin-left: auto;
+  font-weight: 500;
+}
+
+/* --- Grid sel bawah --------------------------------------------------------- */
+/* Kartu analitik: masing-masing kartu sendiri, berjarak sama dengan kartu lain di board. */
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+
+.cell {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px 16px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+}
+
+.prod {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.prTop {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: var(--fs-13);
+}
+
+.prTop .r {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-12-5);
+}
+
+.prTop .r b {
+  font-weight: 500;
+}
+
+.thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  flex: none;
+  border: 1px solid var(--c);
+  background: color-mix(in srgb, var(--c) 26%, var(--panel));
+}
+
+.prBar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 14px;
+}
+
+.prFill {
+  height: 100%;
+  border-radius: 5px;
+  background-color: color-mix(in srgb, var(--c) 75%, var(--panel));
+}
+
+.prMark {
+  width: 3px;
+  height: 20px;
+  border-radius: 2px;
+  background: var(--c);
+}
+
+.prTrack {
+  flex: 1;
+  height: 100%;
+  border-radius: 5px;
+  background: var(--sunken);
+  border: 1px solid var(--line);
+}
+
+.vbody {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.ring {
+  width: 180px;
+  max-width: 100%;
+  flex: none;
+}
+
+.ring text {
+  fill: var(--fg);
+}
+
+.vlist {
+  flex: 1;
+  min-width: 150px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.vrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-12-5);
+  color: var(--muted);
+}
+
+.vrow i {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+}
+
+.vrow b {
+  margin-left: auto;
+  color: var(--fg);
+  font-weight: 500;
+}
+
+.vtotal {
+  padding-top: 9px;
+  border-top: 1px solid var(--line);
+  color: var(--fg);
+}
+
+.hoursL {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.hoursL i {
+  display: inline-block;
+  width: 3px;
+  height: 12px;
+  margin-right: 6px;
+  border-radius: 2px;
+  vertical-align: -1px;
+}
+
+.hoursL b {
+  margin-left: 4px;
+  color: var(--fg);
+  font-size: var(--fs-14);
+  font-weight: 500;
+}
+
+.hchart {
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  grid-template-rows: 96px auto;
+}
+
+.hchart .yax span {
+  right: 6px;
+  font-size: var(--fs-9-5);
+}
+
+.hplot {
+  position: relative;
+  border-bottom: 1px solid var(--line);
+}
+
+.hcols {
+  position: absolute;
+  inset: 0;
+  display: flex;
+}
+
+.hcol {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 3px;
+}
+
+.hcol div {
+  width: 12px;
+  border-radius: 4px 4px 0 0;
+}
+
+.hx {
+  grid-column: 2;
+  display: flex;
+  padding-top: 5px;
+}
+
+.hx span {
+  flex: 1;
+  text-align: center;
+  font-size: var(--fs-10);
+  color: var(--faint);
+}
+
+.ns {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ns strong {
+  font-size: var(--fs-24);
+  font-weight: 400;
+  letter-spacing: -0.03em;
+}
+
+.ns span {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.funnel {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  height: 118px;
+}
+
+.fstep {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.fstep small {
+  font-size: var(--fs-10-5);
+  color: var(--faint);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fstep b {
+  margin-bottom: 4px;
+  font-size: var(--fs-13);
+  font-weight: 500;
+}
+
+.fbar {
+  border-top: 2px solid var(--c);
+  background: repeating-linear-gradient(90deg, var(--c) 0 3px, transparent 3px 6px);
+}
+
+.fpct {
+  margin-top: 5px;
+  font-size: var(--fs-10-5);
+  color: var(--muted);
+}
+
+.sbar {
+  display: flex;
+  gap: 3px;
+  height: 18px;
+}
+
+.sbar div {
+  min-width: 6px;
+  border-radius: 5px;
+}
+
+.slist {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 10px;
+}
+
+.slist div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.slist span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-11-5);
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.slist span i {
+  width: 3px;
+  height: 11px;
+  border-radius: 2px;
+  flex: none;
+}
+
+.slist b {
+  font-size: var(--fs-13);
+  font-weight: 500;
+}
+
+.poll {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pollRow {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.pollRow > div:first-child {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--fs-12-5);
+}
+
+.pollRow b {
+  font-weight: 500;
+}
+
+.pollBar {
+  height: 12px;
+  border-radius: 4px;
+  background: var(--sunken);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.pollBar span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+}
+
+.posts {
+  display: flex;
+  flex-direction: column;
+}
+
+.post {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.post:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.post p {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--fs-12-5);
+  line-height: 1.45;
+}
+
+.post small {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: var(--fs-11);
+}
+
+.postHid p {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.quota {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: auto;
+}
+
+.quota > div:first-child {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.quota b {
+  color: var(--fg);
+  font-weight: 500;
+}
+
+.qbar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+  height: 8px;
+}
+
+.qbar span {
+  border-radius: 3px;
+  background: var(--sunken);
+  border: 1px solid var(--line);
+}
+
+.qbar .qOn {
+  background-color: var(--purple);
+  border-color: var(--purple);
+}
+
+/* --- Halaman kelola: dua kolom (form/daftar + preview) ---------------------- */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+/* Judul area preview: gaya sama dengan judul kartu (h2). */
+.previewLabel {
+  font-size: var(--fs-15-5);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--fg);
+}
+
+.previewFrame {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-lg);
+  background: var(--sunken);
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--line);
+}
+
+.item:first-child {
+  border-top: 0;
+}
+
+.itemBody {
+  flex: 1;
+  min-width: 0;
+}
+
+.itemBody b {
+  display: block;
+  font-weight: 500;
+}
+
+.itemBody small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.itemSel {
+  background: color-mix(in srgb, var(--blue) 7%, var(--panel));
+}
+
+.muted {
+  opacity: 0.55;
+}
+
+.danger {
+  color: var(--down);
+}
+
+@media (min-width: 768px) {
+  .board {
+    padding: 12px;
+  }
+
+  .kpis {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .kpi,
+  .kpi:nth-child(-n + 2) {
+    border-top: 1px solid var(--line);
+    border-left: 1px solid var(--line);
+  }
+
+  .kpi:nth-child(-n + 3) {
+    border-top: 0;
+  }
+
+  .kpi:nth-child(3n + 1) {
+    border-left: 0;
+  }
+
+  .kpi:last-child {
+    grid-column: auto;
+  }
+
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .span2 {
+    grid-column: span 2;
+  }
+
+  .slist {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1240px) {
+  .kpis {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .kpi,
+  .kpi:nth-child(n) {
+    border-top: 0;
+    border-left: 1px solid var(--line);
+  }
+
+  .kpi:first-child {
+    border-left: 0;
+  }
+
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .span2 {
+    grid-column: span 2;
+  }
+
+  .split {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .sticky {
+    position: sticky;
+    top: calc(var(--header-h) + 16px);
+  }
+}
+
+.phasePre {
+  color: var(--blue);
+  background: color-mix(in srgb, var(--blue) 14%, var(--panel));
+}
+
+.phasePre::before {
+  background: var(--blue);
+  animation: none;
+}
+
+/* Status stan hanya tampil di dashboard pada HP (di layar lebar ada di sidebar). */
+.mobileOnly {
+  display: block;
+}
+
+@media (min-width: 1024px) {
+  .mobileOnly {
+    display: none;
+  }
+}
+
+/* Tab periode + tombol bandingkan */
+.compare {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--panel);
+  font-size: var(--fs-12-5);
+  font-weight: 500;
+  box-shadow: var(--shadow);
+}
+
+.compare[aria-pressed="true"] {
+  border-color: var(--fg);
+  box-shadow: inset 0 0 0 1px var(--fg);
+}
+
+.compare:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.toggle {
+  width: 28px;
+  height: 16px;
+  border-radius: 99px;
+  background: var(--line-strong);
+  position: relative;
+  transition: background 0.15s;
+}
+
+.toggle::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.15s;
+}
+
+.compare[aria-pressed="true"] .toggle {
+  background: var(--up);
+}
+
+.compare[aria-pressed="true"] .toggle::after {
+  transform: translateX(12px);
+}
+
+.vs {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* Empty state KPI check-in saat pra-acara */
+.kpiEmpty {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px 12px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.kpiEmpty svg {
+  flex: none;
+  color: var(--purple);
+}
+
+.kpiEmpty b {
+  display: block;
+  color: var(--fg);
+  font-weight: 500;
+  font-size: var(--fs-13);
+}
+
+/* Daftar batang horizontal (upvote, berbagi) */
+.hbars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.hbars li > div:first-child {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 5px;
+  font-size: var(--fs-13);
+}
+
+.hbars b {
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.hbars small {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.hbar {
+  height: 10px;
+  border-radius: 5px;
+  background: var(--sunken);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.hbar span {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+}
+
+/* Tabel kecil (penjualan) */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-13);
+}
+
+.table th,
+.table td {
+  padding: 8px 0;
+  text-align: left;
+  border-top: 1px solid var(--line);
+}
+
+.table thead th {
+  border-top: 0;
+  padding-top: 0;
+  font-size: var(--fs-11-5);
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.table .n {
+  text-align: right;
+}
+
+.big {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+
+.big strong {
+  font-size: var(--fs-24);
+  font-weight: 400;
+  letter-spacing: -0.03em;
+}
+
+.big span {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* Bar bertumpuk status voucher */
+.stackBar {
+  display: flex;
+  gap: 3px;
+  height: 14px;
+}
+
+.stackBar span {
+  min-width: 4px;
+  border-radius: 4px;
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 18px 8px;
+  text-align: center;
+  font-size: var(--fs-12-5);
+  color: var(--muted);
+}
+
+.empty svg {
+  color: var(--faint);
+}
+
+/* --- Kartu analitik: baris produk, voucher, daftar satu baris ------------- */
+
+/* Lebar sel di grid analitik. HP: 1 kolom. Tablet: 2 kolom. Desktop: 6 kolom
+   (Upvote + Penjualan setengah-setengah, lalu Voucher, Polling, Berbagi sepertiga). */
+@media (min-width: 768px) and (max-width: 1239px) {
+  .wideMd {
+    grid-column: span 2;
+  }
+}
+
+@media (min-width: 1240px) {
+  .grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .w3 {
+    grid-column: span 3;
+  }
+
+  .w2 {
+    grid-column: span 2;
+  }
+}
+
+.prows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.prow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.prowBody {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.prowTop {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: var(--fs-13);
+}
+
+.prowTop > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.prowTop small {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.prowTop b {
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.more {
+  align-self: flex-start;
+  font-size: 12px;
+  color: var(--muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.vitems {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.vitems li {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.vitems li:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.vitems li:last-child {
+  padding-bottom: 0;
+}
+
+.vTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.vTop b {
+  min-width: 0;
+  font-size: var(--fs-13);
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vSub {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.vSub b {
+  color: var(--fg);
+  font-weight: 500;
+}
+
+.pollQ {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* Penghitung kecil di samping judul kartu (mis. jumlah voucher) */
+.count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 7px;
+  border: 1px solid var(--line-strong);
+  border-radius: 7px;
+  background: var(--sunken);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Ubin angka ringkas di dalam kartu (voucher) */
+.tiles {
+  display: grid;
+  /* Ubin selalu membagi rata lebar kartu, berapa pun jumlahnya. */
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+
+.tiles > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--sunken);
+}
+
+.tiles span {
+  font-size: var(--fs-11);
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tiles b {
+  font-size: var(--fs-18);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.pollQ b {
+  font-size: var(--fs-13);
+  font-weight: 500;
+}
+
+.pollQ span {
+  font-size: var(--fs-11-5);
+  color: var(--muted);
+}
+
+/* Daftar satu baris: label · batang · angka */
+.lrows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 9px 20px;
+}
+
+.lrows li {
+  display: grid;
+  grid-template-columns: minmax(0, 9.5em) minmax(40px, 1fr) 3em;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--fs-12-5);
+}
+
+.lrows li > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lrows li > b {
+  text-align: right;
+  font-weight: 500;
+}
+
+@media (min-width: 768px) and (max-width: 1239px) {
+  .lrowsCols {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Toggle tanpa bingkai: saklar + teks (Bandingkan, Total upvote) */
+.toggleBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  font-size: var(--fs-12-5);
+  font-weight: 500;
+}
+
+.toggleBtn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.toggleBtn[aria-pressed="true"] .toggle {
+  background: var(--blue);
+}
+
+.toggleBtn[aria-pressed="true"] .toggle::after {
+  transform: translateX(12px);
+}
+
+/* Judul halaman di baris tab (Dashboard) */
+.boardTitle {
+  margin-right: 4px;
+  font-size: var(--fs-18);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.tileEmpty {
+  font-size: var(--fs-13) !important;
+  font-weight: 400 !important;
+  color: var(--muted);
+}
+
+/* Tinggi kartu KPI tetap saat Bandingkan aktif: angka + persen satu baris,
+   catatan bawah satu baris (dipotong rapi bila sempit). */
+.kpiV {
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+
+/* Tinggi kartu KPI mengikuti isinya (catatan bawah tidak terjepit). */
+.kpi {
+  overflow: hidden;
+}
+
+.kpiF {
+  height: 38px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Kartu QR di dashboard: satu baris tipis selebar grid. */
+.qrRow {
+  grid-column: 1 / -1;
+}
+
+/*
+ * --- Gaya disamakan dengan area pengunjung -------------------------------------------
+ * Judul halaman tanpa kartu (seperti versi awal); kartu putih bergaris tipis + bayangan lembut
+ * seperti kartu voucher pengunjung.
+ */
+.top p {
+  margin-top: 4px;
+  font-size: var(--fs-13);
+  max-width: 62ch;
+}
+
+.boardTitle {
+  font-size: var(--fs-20);
+}
+
+/* Tanpa frame abu di belakang kartu: kartu langsung di latar putih. */
+.board {
+  gap: 20px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+
+.card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 2px 8px -2px rgba(16, 24, 40, 0.07);
+}
+
+.cardH h2 {
+  font-weight: 600;
+}
+
+/* Area preview (Produk, Postingan): latar abu sangat muda seperti halaman Jelajahi, garis tipis. */
+.previewFrame {
+  border: 1px solid var(--line);
+  background: #f9f9f9;
+}
+
+.previewLabel {
+  font-weight: 600;
+}
+
+/* Isi halaman penjual: jarak antar kartu/bagian 20px (dibungkus di SellerLayout). */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+/* --- Grafik Ringkasan Aktivitas: gaya kartu grafik modern ---------------------------------
+ * Legenda di bawah judul; label Stand Populer/Produk Favorit di kanan judul; hanya garis bantu horizontal putus-putus;
+ * batang tetap gaya lama (garis miring pada batang aktif).
+ */
+.highlights {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.plot {
+  border-bottom: 0;
+}
+
+.gl {
+  border-top: 1px dashed var(--line);
+}
+
+.glTop {
+  border-top-color: var(--line-strong);
+}
+
+/* Tooltip grafik: kartu putih bergaris abu + bayangan lembut. */
+.tip {
+  border-radius: 10px;
+  background: #fff;
+  color: var(--fg);
+  border: 1px solid var(--line);
+  box-shadow:
+    0 1px 2px rgba(16, 24, 40, 0.06),
+    0 12px 28px -8px rgba(16, 24, 40, 0.18);
+}
+
+.tip .when {
+  color: var(--muted);
+  border-bottom-color: var(--line);
+}
+
+/* Batang aktif (hover/klik): warna penuh saja, tanpa garis miring atau bingkai. */
+.colOn .stack {
+  outline: 0;
+}
+
+/* Label Stand Populer / Produk Favorit (StickerTag pengunjung) 12px. */
+.highlights > span {
+  font-size: 12px;
+  line-height: 18px;
+}
+
+/* Teks label pakai warna yang sama persis dengan ikonnya (padat, bukan teks transparan). */
+.highlights > span > span {
+  color: color-mix(in srgb, var(--c) 52%, #645c52);
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+/* Upvote per Produk: jumlah vote dalam label putih bergaris abu + bayangan (gaya pengunjung). */
+.votePill {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  min-height: 26px;
+  padding: 0 9px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 2px 6px -2px rgba(16, 24, 40, 0.1);
+  font-size: var(--fs-13);
+  font-weight: 600;
+  color: var(--fg);
+}
+
+/* Kartu kosong (EmptyCard berilustrasi) di dalam sel dashboard, tanpa bingkai sendiri. */
+.cellEmpty {
+  display: flex;
+  flex: 1;
+}
+
+.cellEmpty > div {
+  flex: 1;
+  justify-content: center;
+  border: 0;
+  border-radius: 12px;
+  box-shadow: none;
+}
+
+/* Judul grafik + legenda sejajar di kiri; label populer di kanan. */
+.chartHead {
+  gap: 8px 16px;
+}
+
+.chartHead .legend {
+  flex: 1;
+}
+
+/* Label populer: jarak ke atas = jarak ke kanan (16px). */
+.chartCard {
+  padding-top: 16px;
+}
+
+.chartHead .highlights {
+  align-self: flex-start;
+}
+
+/* Voucher Drop: label Diklaim/Ditebus 12px. */
+.vTiles span {
+  font-size: 12px;
+}
+
+/* Chevron tautan judul kartu: 2px lebih dekat ke teks, rata tengah vertikal. */
+.chev {
+  display: block;
+  margin-left: -2px;
+}
+
+/* Voucher Drop: jarak judul voucher -> bar -> teks lebih lega; ditebus | diklaim dipisah garis abu. */
+.vitems li {
+  gap: 10px;
+}
+
+.vSub {
+  justify-content: flex-start;
+  align-items: center;
+  gap: 2px 8px;
+}
+
+.vSep {
+  width: 1px;
+  height: 12px;
+  background: var(--line-strong);
+}
+
+/* Dashboard: judul semua kartu sama dengan judul kartu angka (14px, semibold). */
+.chartCard .cardH h2,
+.grid .cardH h3 {
+  font-size: var(--fs-14);
+  font-weight: 600;
+  letter-spacing: normal;
+}
+
+/* Penjualan Hari Ini: 5 transaksi terakhir (baris dipisah garis tipis). */
+.txList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.txList li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.txList li:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.txList li:last-child {
+  padding-bottom: 0;
+}
+
+.txTop {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.txTop b {
+  font-size: var(--fs-13);
+  font-weight: 600;
+}
+
+.txTop span,
+.txList small {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.txList small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.txOff b {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+/* Desktop: tinggi kartu mengikuti isinya sendiri. Penjualan di kanan memakai dua baris,
+   jadi Upvote dan Voucher tersusun rapat di kolom kiri. */
+@media (min-width: 1240px) {
+  .grid {
+    align-items: start;
+  }
+
+  .salesCell {
+    grid-row: span 2;
+  }
+}
+
+/* Voucher Drop: keterangan warna di judul, di samping jumlah voucher. */
+.legendH {
+  gap: 4px 10px;
+  margin-left: 4px;
+}
+
+/* Kartu preview (Produk): putih seperti kartu lain, tanpa frame abu; padding 20px. */
+.previewCard {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  min-width: 0;
+}
+
+/* Angka jumlah selalu menempel di samping judul, walau jadi elemen terakhir. */
+.cardH > .count:last-child {
+  margin-left: 0;
+}
+
+/* Dashboard: nama produk di Upvote per Produk 14px; jarak foto ke nama 14px. */
+.prowTop {
+  font-size: var(--fs-14);
+}
+
+.prow {
+  gap: 14px;
+}
+
+/* Tautan judul kartu (Kasir, Kelola) berwarna hitam. */
+.cell .cardH > a {
+  color: var(--fg);
+}
+
+/* Penjualan & Voucher: jarak ubin abu ke isi di bawahnya +4px. */
+.cell > .tiles {
+  margin-bottom: 4px;
+}
+
+/* Label vote versi penjual: angka + teks "upvote" di kanannya. */
+.voteWord {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+/* Titik warna di kiri teks label status voucher. */
+.statusDot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 5px;
+  border-radius: 50%;
+  background: var(--c);
+  vertical-align: 1px;
+}
+
+/* Judul halaman sejajar tengah dengan tombol di kanan (mis. Tambah produk, Buat voucher). */
+.top:has(> .topR) {
+  align-items: center;
+}
+
+/* Penjualan Hari Ini: jam di kanan, sejajar tengah dengan harga + daftar item. */
+.txList li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 12px;
+}
+
+.txList .txTop {
+  display: contents;
+}
+
+.txList .txTop b {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.txList .txTop span {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  align-self: center;
+}
+
+.txList li > small {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+/* Tombol Total di judul kartu: area klik tetap 32px, tapi tidak menambah tinggi baris
+   judul, jadi posisi judul sama dengan kartu lain (mis. Penjualan Hari Ini). */
+.cardH > .toggleBtn {
+  margin-block: -5px;
+}
+
+/* Tablet/iPad landscape (768–1239px): Omzet mengisi sisa baris KPI, legenda grafik pindah
+   ke bawah judul, kartu bawah setinggi isinya (Penjualan dua baris di kanan). */
+@media (min-width: 768px) and (max-width: 1239px) {
+  .kpis > .kpi:nth-child(5):last-child {
+    grid-column: span 2;
+  }
+
+  .chartHead .legend {
+    order: 3;
+    flex: 1 0 100%;
+  }
+
+  .grid {
+    align-items: start;
+  }
+
+  .grid > .salesCell {
+    grid-row: span 2;
+  }
+}
+
+/* Tab di baris judul (Dashboard: periode, Kasir: hari jualan): huruf 2px lebih kecil,
+   wadah tab sedikit lebih pendek. */
+.bar > [role="tablist"] > button {
+  min-height: 30px;
+  font-size: calc(var(--fs-13) - 2px);
+}
+
+@media (max-width: 767px) {
+  .bar > [role="tablist"] > button {
+    min-height: 29px;
+    font-size: calc(var(--fs-13-5) - 2px);
+  }
+}

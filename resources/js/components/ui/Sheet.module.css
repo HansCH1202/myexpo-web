@@ -1,0 +1,72 @@
+.sheet {
+  padding: 0;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--fg);
+  width: 100%;
+  max-width: 100%;
+  max-height: 92dvh;
+  margin: auto 0 0;
+  border-radius: 18px 18px 0 0;
+  box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.5);
+}
+
+.sheet::backdrop {
+  background: rgba(10, 10, 12, 0.45);
+}
+
+.body {
+  position: relative;
+  padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+}
+
+.close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 1;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--panel);
+}
+
+@media (min-width: 768px) {
+  .sheet {
+    width: min(880px, calc(100% - 32px));
+    margin: auto;
+    border-radius: 18px;
+  }
+
+  .md {
+    width: min(720px, calc(100% - 32px));
+    max-height: min(86dvh, 640px);
+  }
+
+  .sm {
+    width: min(480px, calc(100% - 32px));
+    max-height: min(86dvh, 680px);
+  }
+}
+
+/* Bilah tombol yang menempel di bawah dialog saat isinya digulir. */
+.footer {
+  position: sticky;
+  bottom: calc(-16px - env(safe-area-inset-bottom, 0px));
+  z-index: 2;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin: 4px -16px calc(-16px - env(safe-area-inset-bottom, 0px));
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+}
+
+/* Tombol pertama (mis. Hapus) di kiri bila ada lebih dari satu tombol. */
+.footer > :first-child:not(:last-child) {
+  margin-right: auto;
+}

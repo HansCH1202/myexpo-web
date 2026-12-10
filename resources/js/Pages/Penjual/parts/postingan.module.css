@@ -1,0 +1,61 @@
+/* Pilihan polling 2 kolom; tombol "Tambah pilihan" mengisi sel berikutnya,
+   sejajar dan setinggi kolom isian (bukan setinggi label + isian). */
+.options {
+  align-items: end;
+}
+
+.addOption {
+  min-height: 44px;
+  border-style: dashed;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.addOption:hover {
+  color: var(--fg);
+}
+
+/* Form Tulis postingan: jarak antarbagian 16px, sama dengan Profil Bisnis. */
+.form.form {
+  gap: 16px;
+}
+
+/* Kartu preview: putih seperti kartu form (tanpa frame abu). */
+.preview {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  padding: 20px;
+}
+
+/* Postingan Saya: tanpa bingkai kartu; judul lalu 2 postingan per baris. */
+.mine {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+/* Pemisah sebelum "Postingan Saya": jarak 40px ke atas, 30px ke bawah (gap halaman 20px + margin). */
+.divider.divider {
+  margin: 20px 0 10px;
+}
+
+/* Checkbox "Tambahkan polling": jarak atas & bawah 4px lebih rapat. */
+.pollCheck {
+  margin: -4px 0;
+}
+
+/* Satu postingan di "Postingan Saya": pratinjau + tombol Hapus di bawahnya. */
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.remove.remove {
+  width: 40px;
+  padding: 0;
+}

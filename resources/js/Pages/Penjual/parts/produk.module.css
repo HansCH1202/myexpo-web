@@ -1,0 +1,421 @@
+/* Info harga · upvote · wishlist di daftar katalog, dipisah garis tegak. */
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.stats > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 9px;
+  line-height: 1.2;
+}
+
+/* Garis pemisah pendek (setinggi huruf), bukan setinggi baris. */
+.stats > span + span::before {
+  content: "";
+  width: 1px;
+  height: 10px;
+  margin: 0 9px 0 -9px;
+  background: var(--line-strong);
+}
+
+.stats > span:first-child {
+  padding-left: 0;
+  color: var(--fg);
+  font-weight: 500;
+}
+
+/* Preview: kartu daftar di kiri, detail (saat dibuka) di kanan. */
+.preview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.previewCard,
+.previewDetail {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* Kartu daftar memakai tinggi alaminya (sama untuk semua produk); tidak
+   direntangkan mengikuti kartu detail. */
+.previewCard > .cardFrame {
+  max-width: 260px;
+}
+
+.sub {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.detail {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  padding: 10px;
+}
+
+@container (min-width: 560px) {
+  .detailBody {
+    padding: 6px 6px 6px 0;
+  }
+}
+
+.detailBody {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* Kartu detail mengisi tinggi baris = tinggi kartu daftar. */
+.previewDetail > .detail {
+  flex: 1;
+}
+
+.detailBody h3 {
+  font-size: var(--fs-18);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.detailBody p {
+  font-size: var(--fs-13-5);
+  line-height: 1.55;
+  color: var(--muted);
+  /* Deskripsi panjang dipotong agar tinggi kartu detail tetap sama. */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.price {
+  font-size: var(--fs-17);
+  font-weight: 500;
+}
+
+.stand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--sunken);
+  font-size: var(--fs-13);
+}
+
+.stand b {
+  font-weight: 500;
+}
+
+/* Status stan (elemen ke-3, hanya saat hari acara) didorong ke kanan. */
+.stand > :nth-child(3) {
+  margin-left: auto;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Tombol tiruan di preview (tidak bisa diklik). */
+.static {
+  cursor: default;
+  pointer-events: none;
+}
+
+.grow {
+  flex: 1;
+}
+
+.icon {
+  width: 40px;
+  padding: 0;
+}
+
+@media (min-width: 900px) {
+  .preview {
+    grid-template-columns: 240px minmax(0, 1fr);
+    align-items: stretch;
+  }
+
+  .detail {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    align-items: stretch;
+  }
+
+  /* Gambar detail mengikuti tinggi isi di sebelahnya, tanpa tinggi minimum. */
+  .detail > div:first-child {
+    aspect-ratio: auto;
+    height: 100%;
+    min-height: 0;
+  }
+}
+
+/* Form tambah/ubah produk: isian kiri, preview kartu kanan (tanpa gulir). */
+.formCols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.formFields,
+.formPreview {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.formPreview {
+  gap: 6px;
+}
+
+@media (min-width: 768px) {
+  /* Popup lebih lebar: isian ~setengah, preview kartu (lebar sama dengan Preview di Jelajahi) di kanan. */
+  .formCols {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 24px;
+  }
+}
+
+/* Tombol di baris katalog: jarak antartombol 6px. */
+.rowActions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+/* Preview di Jelajahi tanpa frame/kartu pembungkus. */
+.previewPlain {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+/* "Saat kartu dibuka": tiruan panel sheet pengunjung (putih, sudut 18px, padding 16px).
+   Tinggi mengikuti isinya sendiri, tidak disamakan dengan kartu daftar. */
+.sheetFrame {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--panel);
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 8px 24px -8px rgba(16, 24, 40, 0.12);
+}
+
+@media (min-width: 900px) {
+  .preview {
+    align-items: start;
+  }
+}
+
+/* Foto produk di katalog: 4px lebih besar (44px), label Terpopuler menimpa bagian bawahnya. */
+.thumb {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+}
+
+.thumb > div {
+  width: 44px;
+  height: 44px;
+}
+
+.thumbTag {
+  position: absolute;
+  left: 50%;
+  bottom: -8px;
+  transform: translateX(-50%);
+  display: flex;
+}
+
+.thumbTag > span {
+  padding: 1px 5px;
+  gap: 2px;
+  font-size: 10px;
+  line-height: 14px;
+  white-space: nowrap;
+}
+
+/* Garis pemisah abu antara label vote dan tombol. */
+.rowSep {
+  width: 1px;
+  /* Setinggi tombol kecil di sebelahnya. */
+  height: 34px;
+  margin: 0 2px;
+  background: var(--line-strong);
+}
+
+/* Pemisah di atas Preview di Jelajahi: jarak diatur oleh gap halaman, tanpa margin bawaan. */
+.divider.divider {
+  margin: 0;
+}
+
+/* Kartu preview di form: lebar & label sama dengan "Kartu di daftar" di Preview di Jelajahi. */
+.formPreview > .cardFrame {
+  width: 100%;
+  max-width: 260px;
+}
+
+/* Katalog: label upvote setinggi tombol kecil di sebelahnya. */
+.votePillTall {
+  min-height: 34px;
+}
+
+/* Bungkus kartu pengunjung di preview (non-interaktif). */
+.cardFrame {
+  min-width: 0;
+}
+
+/* Baris katalog: ruang atas-bawah lebih lega agar label populer di bawah foto tidak mepet. */
+.itemRoomy.itemRoomy {
+  padding-top: 14px;
+  padding-bottom: 20px;
+}
+
+/* Preview di Jelajahi: jarak kartu daftar ke kartu detail 20px. */
+.preview.preview {
+  gap: 20px;
+}
+
+/* Preview di Jelajahi: nama & harga produk 14px, deskripsi 12px (kedua kartu). */
+.previewPlain [class*="_cardTitle_"] b,
+.previewPlain [class*="_price_"],
+.previewPlain [class*="_detailTitle_"] h2,
+.previewPlain [class*="_detailPrice_"] {
+  font-size: 14px;
+}
+
+.previewPlain [class*="_cardDesc_"],
+.previewPlain [class*="_desc_"] {
+  font-size: 12px;
+}
+
+/* Kartu preview (Preview di Jelajahi & form): nama & harga 14px, deskripsi 12px. */
+.cardFrame [class*="_cardTitle_"] b,
+.cardFrame [class*="_price_"] {
+  font-size: 14px;
+}
+
+.cardFrame [class*="_cardDesc_"] {
+  position: relative;
+  font-size: 12px;
+}
+
+/* Deskripsi panjang: "… baca selengkapnya" biru menutup ujung baris kedua. */
+.descLong [class*="_cardDesc_"]::after {
+  content: "… baca selengkapnya";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  padding-left: 24px;
+  background: linear-gradient(90deg, transparent, var(--panel) 20px);
+  color: var(--blue);
+  font-weight: 500;
+}
+
+/* Popup form produk selebar isinya: isian 411px + kartu preview 260px. */
+@media (min-width: 768px) {
+  .formCols.formCols {
+    grid-template-columns: 411px 260px;
+  }
+
+  dialog:has(.formCols) {
+    width: fit-content;
+  }
+}
+
+/* Tombol Tersedia/Habis selebar sama (mengikuti "Tersedia"), teks di tengah. */
+.availBtn {
+  min-width: 72px;
+  justify-content: center;
+  text-align: center;
+}
+
+/* Katalog: harga produk 14px, abu-abu. */
+.stats.stats > span {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* Form produk: kolom isian setinggi kartu preview; kolom Deskripsi mengisi sisa tinggi. */
+@media (min-width: 768px) {
+  .formCols.formCols {
+    align-items: stretch;
+  }
+
+  .formFields > :last-child {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .formFields > :last-child textarea {
+    flex: 1;
+    min-height: 88px;
+  }
+}
+
+/* Tablet/iPad landscape: Preview di Jelajahi bertumpuk, kartu detail di bawah kartu daftar. */
+@media (min-width: 768px) and (max-width: 1239px) {
+  .preview.preview {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Toggle "Demo apps" di form produk (hanya brand kategori Demo Apps). */
+.demoToggle.demoToggle {
+  display: flex;
+  width: 100%;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  text-align: left;
+}
+
+.demoToggle > span:last-child {
+  display: grid;
+  gap: 2px;
+}
+
+.demoToggle b {
+  font-size: var(--fs-14, 14px);
+  font-weight: 600;
+}
+
+.demoToggle small {
+  color: var(--muted);
+  font-size: var(--fs-12-5, 12.5px);
+  font-weight: 400;
+}
+
+.demoNote {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}

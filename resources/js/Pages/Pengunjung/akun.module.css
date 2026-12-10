@@ -1,0 +1,71 @@
+/* Kartu akun: isi kartu profil (pv.inner) dengan padding lebih lega. */
+.inner {
+  gap: 14px;
+  padding: 24px 20px 20px;
+}
+
+.avatar {
+  width: 72px;
+  height: 72px;
+  /* Kotak bergaya Passport (avatar.module.css), sama dengan header & menu samping. */
+  border-radius: 18px;
+  font-size: var(--fs-26);
+}
+
+/* Kolom nama 14px, sama dengan teks lain di kartu. */
+.input.input {
+  font-size: 14px;
+}
+
+/* Tombol Simpan: tombol hitam (sama dengan tombol utama lain), selebar form. */
+.save {
+  width: 100%;
+}
+
+.save:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.who h1 {
+  font-size: var(--fs-20);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.who p {
+  font-size: var(--fs-13);
+  color: var(--muted);
+}
+
+.form {
+  width: 100%;
+  text-align: left;
+}
+
+.actions {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+/*
+ * Area kartu akun: mengisi sisa tinggi layar (main = kolom flex) sehingga kartu tepat di tengah.
+ * Tanpa tinggi paksa: bila kartu lebih tinggi dari layar, area ikut memanjang dan halaman bisa digulir.
+ */
+.hero.hero {
+  flex: 1 0 auto;
+  justify-content: center;
+  padding: 32px 16px;
+  /* Gradasi & grid lebih jelas daripada kartu profil bisnis. */
+  background: radial-gradient(46% 40% at 50% 50%, color-mix(in srgb, var(--blue) 40%, transparent) 0%, color-mix(in srgb, var(--blue) 14%, transparent) 60%, transparent 100%);
+}
+
+.hero.hero::before {
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--blue) 22%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--blue) 22%, transparent) 1px, transparent 1px);
+  -webkit-mask-image: radial-gradient(44% 40% at 50% 50%, #000 35%, transparent 100%);
+  mask-image: radial-gradient(44% 40% at 50% 50%, #000 35%, transparent 100%);
+}
