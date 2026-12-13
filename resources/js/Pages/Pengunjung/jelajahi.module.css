@@ -242,7 +242,7 @@ span.pagerStep {
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  margin: -8px 0 0; /* gap main 16px - 8px = jarak 8px */
+  margin: 0;
   padding: 14px 16px;
   background:
     radial-gradient(60% 120% at 50% 0%, color-mix(in srgb, var(--c) 10%, transparent), transparent 72%),
@@ -259,4 +259,35 @@ span.pagerStep {
   flex: none;
   margin-top: 2px;
   color: var(--c);
+}
+
+/* Hasil pencarian: judul bagian Brand / Produk. */
+.resultHead {
+  margin: 0 0 4px;
+  font-size: var(--fs-15);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* Baris brand: tanpa kolom peringkat (logo/kode, nama, panah). */
+.brandRow.brandRow {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.brandLogo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+}
+
+.brandGo {
+  display: grid;
+  color: var(--muted);
+}
+
+.brandSection {
+  display: grid;
+  gap: 12px; /* + margin judul 4px = 16px ke kartu */
+  margin-bottom: 8px; /* + gap main 16px = 24px ke produk */
 }

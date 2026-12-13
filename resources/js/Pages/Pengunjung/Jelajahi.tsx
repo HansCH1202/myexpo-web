@@ -8,12 +8,16 @@ import introStyles from "./intro.module.css";
 import { CategoryDivider } from "@/components/product/CategoryChips";
 import { CategoryFilter } from "@/components/product/CategoryFilter";
 import { Icon } from "@/components/ui/Icon";
-import type { Category } from "@/lib/types";
+import { standStatusLabel } from "@/components/business/StatusPill";
+import rankingStyles from "@/components/ranking/ranking.module.css";
+import type { Business, Category } from "@/lib/types";
 import styles from "./jelajahi.module.css";
 
 type Props = {
   filters: { q: string; kategori: number | null };
   categories: Category[];
+  /** Brand yang cocok dengan kata kunci (kosong bila tidak mencari). */
+  businesses: Business[];
   products: ProductView[];
   pagination: { page: number; perPage: number; total: number; lastPage: number };
 };
@@ -22,7 +26,7 @@ type Props = {
  * Pencarian berjalan di server (?q=&kategori=&halaman=); ketikan dikirim setelah jeda singkat.
  * Mengganti kata kunci atau kategori selalu kembali ke halaman 1.
  */
-export default function Jelajahi({ filters, categories, products, pagination }: Props) {
+export default function Jelajahi({ filters, categories, businesses, products, pagination }: Props) {
   const [query, setQuery] = useState(filters.q);
   const categoryId = filters.kategori;
   const first = useRef(true);
@@ -58,12 +62,12 @@ export default function Jelajahi({ filters, categories, products, pagination }: 
           actions={
             <label className={styles.search}>
               <Icon name="search" />
-              <span className="visually-hidden">Cari produk</span>
+              <span className="visually-hidden">Cari produk atau brand</span>
               <input
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Cari produk, bisnis, atau kode stan"
+                placeholder="Cari produk, brand, atau kode stan"
                 autoComplete="off"
                 enterKeyHint="search"
                 maxLength={60}
@@ -82,12 +86,6 @@ export default function Jelajahi({ filters, categories, products, pagination }: 
         wide={
           <>
             Ditemukan: <b className="num">{pagination.total}</b> produk
-            {filters.q && pagination.total > 0 ? (
-              <>
-                {" "}
-                untuk “<b>{filters.q}</b>”
-              </>
-            ) : null}
           </>
         }
         label={filters.q && pagination.total > 0 ? <>Ditemukan untuk “<b>{filters.q}</b>”</> : "Ditemukan"}
@@ -97,20 +95,6 @@ export default function Jelajahi({ filters, categories, products, pagination }: 
           </>
         }
       />
-      {products.length ? (
-        <>
-          <ProductGrid products={products} />
-          <Pager filters={filters} pagination={pagination} />
-        </>
-      ) : (
-        <EmptyCard
-          art="search"
-          title="Belum ada produk yang cocok"
-          primary={{ label: "Tampilkan semua produk", icon: "compass", onClick: reset }}
-        >
-          Coba kata lain, misalnya “kopi” atau “totebag”, atau pilih kategori Semua.
-        </EmptyCard>
-      )}
       {categories.find((c) => c.id === categoryId)?.slug === "demo-apps" ? (
         <p className={styles.demoNote}>
           <Icon name="info" size={18} />
@@ -120,7 +104,51 @@ export default function Jelajahi({ filters, categories, products, pagination }: 
           </span>
         </p>
       ) : null}
+      {businesses.length ? <BrandResults businesses={businesses} categories={categories} /> : null}
+      {products.length ? (
+        <>
+          <ProductGrid products={products} />
+          <Pager filters={filters} pagination={pagination} />
+        </>
+      ) : businesses.length ? null : (
+        <EmptyCard
+          art="search"
+          title="Belum ada produk atau brand yang cocok"
+          primary={{ label: "Tampilkan semua produk", icon: "compass", onClick: reset }}
+        >
+          Coba kata lain, misalnya “kopi” atau “totebag”, atau pilih kategori Semua.
+        </EmptyCard>
+      )}
     </>
+  );
+}
+
+/** Brand yang cocok dengan pencarian: logo (atau kode stan), nama, stan, dan status. Dibuka: profil brand. */
+function BrandResults({ businesses, categories }: { businesses: Business[]; categories: Category[] }) {
+  const colorOf = (id: number) => categories.find((c) => c.id === id)?.color ?? "teal";
+  return (
+    <section aria-label="Brand yang cocok" className={styles.brandSection}>
+      <h2 className={styles.resultHead}>Brand</h2>
+      <ul className={rankingStyles.list}>
+        {businesses.map((b) => (
+          <li key={b.id} className={`${rankingStyles.row} ${styles.brandRow}`}>
+            <Link href={`/bisnis/${b.slug}`} className={rankingStyles.mid}>
+              <span className={rankingStyles.code} style={{ "--c": `var(--${colorOf(b.categoryId)})` } as React.CSSProperties}>
+                {b.logoUrl ? <img src={b.logoUrl} alt="" className={styles.brandLogo} /> : b.standCode || b.name.slice(0, 2).toUpperCase()}
+              </span>
+              <span>
+                <b>{b.name}</b>
+                <small>
+                  {b.standCode ? `Stan ${b.standCode} · ` : ""}
+                  {standStatusLabel[b.standStatus].label}
+                </small>
+              </span>
+            </Link>
+            <span className={styles.brandGo} aria-hidden="true"><Icon name="right" size={18} /></span>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

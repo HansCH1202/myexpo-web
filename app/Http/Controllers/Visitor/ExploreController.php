@@ -13,6 +13,9 @@ class ExploreController extends Controller
     /** Jumlah produk maksimal per halaman Jelajahi (HP dan layar lebar). */
     private const PER_PAGE = 10;
 
+    /** Jumlah brand maksimal di hasil pencarian. */
+    private const MAX_BRANDS = 8;
+
     public function __invoke(ExploreRequest $request): Response
     {
         $query = trim((string) $request->validated('q', ''));
@@ -34,6 +37,19 @@ class ExploreController extends Controller
             array_push($bindings, $like, $like, $like, $like);
         }
 
+        // Brand yang cocok dengan kata kunci (nama atau kode stan), termasuk brand yang belum
+        // punya produk. Hanya saat mencari; bisnis tersembunyi tidak ikut (VisitorData::businesses).
+        $businesses = [];
+        if ($query !== '') {
+            $brandWhere = "(b.name like ? or coalesce(b.stand_code, '') like upper(?))";
+            $brandBindings = [$like, $like];
+            if ($categoryId !== null) {
+                $brandWhere .= ' and b.category_id = ?';
+                $brandBindings[] = $categoryId;
+            }
+            $businesses = array_slice(VisitorData::businesses($request->user(), $brandWhere, $brandBindings), 0, self::MAX_BRANDS);
+        }
+
         $condition = implode(' and ', $where);
         $total = VisitorData::countProducts($request->user(), $condition, $bindings);
         $lastPage = max(1, (int) ceil($total / self::PER_PAGE));
@@ -52,6 +68,7 @@ class ExploreController extends Controller
             'filters' => ['q' => $query, 'kategori' => $categoryId],
             'live' => VisitorData::event()['day'] !== null,
             'categories' => VisitorData::categories(),
+            'businesses' => $businesses,
             'products' => VisitorData::products(
                 $request->user(),
                 $condition,

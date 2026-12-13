@@ -1,8 +1,9 @@
-import { Head, router } from "@inertiajs/react";
+import { Head, Link, router } from "@inertiajs/react";
 import { useState } from "react";
 import { BusinessProfile } from "@/components/business/BusinessProfile";
 import { cx, ui } from "@/components/ui/Controls";
 import { Field, form } from "@/components/ui/Field";
+import { Icon } from "@/components/ui/Icon";
 import { ImagePicker } from "@/components/ui/ImagePicker";
 import { useToast } from "@/components/ui/Toast";
 import { instagramUrl, parseInstagram, parseWhatsapp, whatsappUrl } from "@/lib/social";
@@ -82,7 +83,10 @@ export default function Profil({ business, categories, live, vouchers }: Props) 
   return (
     <>
       <Head title="Profil Bisnis" />
-      <SellerHeader title="Profil Bisnis" showPhase={false} />
+      <MobileProfileBar />
+      <div className={p.desktopTitle}>
+        <SellerHeader title="Profil Bisnis" showPhase={false} />
+      </div>
       <section className={s.board}>
         <div className={p.layout}>
           <form className={cx(s.card, s.pad, form.form)} onSubmit={submit}>
@@ -199,5 +203,34 @@ function LinkHint({ error, url }: { error?: string; url: string | null }) {
     <a href={url} target="_blank" rel="noopener noreferrer" className={p.link}>
       {url.replace("https://", "")}
     </a>
+  );
+}
+
+/**
+ * HP/tablet (<1024px): Profil Bisnis dibuka dari logo brand di header, bukan dari menu bawah.
+ * Bar ini menutupi header aplikasi: tombol kembali, judul, akun (ganti password), dan keluar.
+ */
+function MobileProfileBar() {
+  const back = () => {
+    if (window.history.length > 1) {
+      window.history.back();
+    } else {
+      router.visit("/penjual");
+    }
+  };
+
+  return (
+    <header className={p.mobileBar}>
+      <button type="button" className={p.barBtn} onClick={back} aria-label="Kembali">
+        <Icon name="left" size={20} />
+      </button>
+      <h1 className={p.barTitle}>Profil Bisnis</h1>
+      <Link href="/akun/password" className={p.barBtn} aria-label="Akun &amp; ganti password" title="Akun & ganti password">
+        <Icon name="user" size={18} />
+      </Link>
+      <Link href="/keluar" method="post" as="button" className={p.barLogout}>
+        Keluar
+      </Link>
+    </header>
   );
 }

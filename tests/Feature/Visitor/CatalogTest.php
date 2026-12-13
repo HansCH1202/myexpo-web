@@ -38,6 +38,27 @@ it('jelajahi mencari nama produk, bisnis, dan kode stan, serta memfilter kategor
     $this->get('/jelajahi?kategori=abc')->assertSessionHasErrors('kategori');
 });
 
+it('jelajahi juga menampilkan brand yang cocok, termasuk yang belum punya produk', function () {
+    $props = fn (array $q) => $this->get('/jelajahi?'.http_build_query($q))->viewData('page')['props'];
+    $brands = fn (array $q) => collect($props($q)['businesses'])->pluck('name')->all();
+
+    // Brand tanpa produk tetap bisa ditemukan lewat nama atau kode stan.
+    AppDb::asService(fn ($db) => $db->delete('delete from products where business_id = ?', [visitorBusinessId('kain-kita')]));
+    expect($brands(['q' => 'kain']))->toBe(['Kain Kita'])
+        ->and($props(['q' => 'kain'])['products'])->toBe([])
+        ->and($brands(['q' => 'aa1']))->toBe(['Kain Kita'])
+        ->and($brands(['q' => 'senja']))->toBe(['Kopi Senja FEB']);
+
+    // Filter kategori ikut berlaku, tanpa kata kunci tidak ada daftar brand, wildcard dicari apa adanya.
+    expect($brands(['q' => 'kain', 'kategori' => 1]))->toBe([])
+        ->and($brands([]))->toBe([])
+        ->and($brands(['q' => '%']))->toBe([]);
+
+    // Brand yang disembunyikan panitia tidak ikut.
+    hideBusiness('kain-kita');
+    expect($brands(['q' => 'kain']))->toBe([]);
+});
+
 it('jelajahi membagi produk per halaman, maksimal 10', function () {
     $businessId = visitorBusinessId('kain-kita');
     AppDb::asService(function ($db) use ($businessId) {

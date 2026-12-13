@@ -71,3 +71,72 @@
 .saveRow.saveRow > button {
   flex: 1;
 }
+
+/* HP/tablet: bar atas Profil Bisnis menutupi header aplikasi (kembali, judul, akun, keluar). */
+.mobileBar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: var(--header-h);
+  padding: 0 var(--gutter);
+  padding-top: env(safe-area-inset-top, 0px);
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+
+.barTitle {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--fs-18);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.barBtn {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--fg);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.barLogout {
+  flex: none;
+  height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--red, #dc2626);
+  font: inherit;
+  font-size: var(--fs-14);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Judul halaman bawaan hanya di layar lebar; di HP judul ada di bar atas. */
+.desktopTitle {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .mobileBar {
+    display: none;
+  }
+
+  .desktopTitle {
+    display: block;
+  }
+}

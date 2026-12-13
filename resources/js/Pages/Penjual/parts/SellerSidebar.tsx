@@ -61,13 +61,24 @@ export function SellerSidebarFooter() {
   );
 }
 
-/** Kartu akun bisnis (logo, nama, stan). Dibuka: halaman akun (ganti password, keluar). */
-export function SellerAccountCard({ className }: { className?: string }) {
+/**
+ * Kartu akun bisnis (logo, nama, stan). Sidebar (layar lebar): halaman akun (ganti password, keluar).
+ * Header HP/tablet: Profil Bisnis, karena menu Profil Bisnis tidak ada di navigasi bawah.
+ */
+export function SellerAccountCard({
+  className,
+  href = "/akun/password",
+  title = "Akun & ganti password",
+}: {
+  className?: string;
+  href?: string;
+  title?: string;
+}) {
   const business = usePage<SellerPageProps>().props.sellerBusiness;
   if (!business) return null;
 
   return (
-    <Link href="/akun/password" className={cx(styles.account, className)} title="Akun &amp; ganti password">
+    <Link href={href} className={cx(styles.account, className)} title={title} aria-label={title}>
       <span className={styles.av} style={{ background: `var(--${business.color})` }} aria-hidden="true">
         {business.logoUrl ? <img src={business.logoUrl} alt="" /> : business.name.slice(0, 2).toUpperCase()}
       </span>
@@ -87,7 +98,7 @@ export function SellerHeaderActions() {
   return (
     <>
       <StandStatusControl header />
-      <SellerAccountCard className={styles.headerAccount} />
+      <SellerAccountCard className={styles.headerAccount} href="/penjual/profil" title="Profil Bisnis" />
     </>
   );
 }
