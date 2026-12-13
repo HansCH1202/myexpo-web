@@ -2006,3 +2006,11 @@
     font-size: calc(var(--fs-13-5) - 2px);
   }
 }
+
+/* HP: teks isian (input, textarea, pilihan, tanggal) 12px. Zoom otomatis iPhone dicegah
+   lewat viewport maximum-scale di SellerLayout. */
+@media (max-width: 767px) {
+  .page :is(input:not([type="checkbox"], [type="radio"], [type="file"]), textarea, select, button[aria-haspopup="listbox"], button[aria-haspopup="dialog"]) {
+    font-size: 12px;
+  }
+}
