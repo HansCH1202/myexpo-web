@@ -7,6 +7,7 @@ import { ProductVisual } from "@/components/product/ProductVisual";
 import { StickerTag } from "@/components/product/StickerTag";
 import productStyles from "@/components/product/product.module.css";
 import type { ProductView } from "@/components/product/types";
+import { cx } from "@/components/ui/Controls";
 import { Icon } from "@/components/ui/Icon";
 import { formatNumber } from "@/lib/format";
 import { formatDate } from "@/lib/time";
@@ -136,8 +137,11 @@ export function RankingList({
         <li key={business.id} className={styles.row}>
           <RankTag rank={i + 1} />
           <Link href={`/bisnis/${business.slug}`} className={styles.mid}>
-            <span className={styles.code} style={{ "--c": `var(--${colorOf(business.categoryId)})` } as React.CSSProperties}>
-              {business.standCode}
+            <span
+              className={cx(styles.code, business.logoUrl && styles.codeLogo)}
+              style={{ "--c": `var(--${colorOf(business.categoryId)})` } as React.CSSProperties}
+            >
+              {business.logoUrl ? <img src={business.logoUrl} alt="" /> : business.standCode}
             </span>
             <span>
               <b>{business.name}</b>

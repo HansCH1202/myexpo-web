@@ -501,19 +501,19 @@ final class VisitorData
     /**
      * Stamp Passport hari ini milik pengguna sendiri (`user_id = @app_uid`).
      *
-     * @return array{target: int, stamps: list<array{standCode: string, name: string, color: string}>}
+     * @return array{target: int, stamps: list<array{standCode: string, name: string, color: string, logoUrl: ?string}>}
      */
     public static function passport(?User $user): array
     {
         $stamps = [];
         if ($user !== null) {
-            $rows = AppDb::asUser($user, fn (ConnectionInterface $db) => $db->select('select b.stand_code, b.name, c.color
+            $rows = AppDb::asUser($user, fn (ConnectionInterface $db) => $db->select('select b.stand_code, b.name, b.logo_path, c.color
                 from checkins ch
                 join businesses b on b.id = ch.business_id
                 left join categories c on c.id = b.category_id
                 where ch.user_id = @app_uid and ch.checkin_on = @app_today and ch.voided_at is null and b.is_hidden = 0
                 order by ch.created_at'));
-            $stamps = array_map(fn ($r) => ['standCode' => $r->stand_code ?? '', 'name' => $r->name, 'color' => $r->color ?? 'teal'], $rows);
+            $stamps = array_map(fn ($r) => ['standCode' => $r->stand_code ?? '', 'name' => $r->name, 'color' => $r->color ?? 'teal', 'logoUrl' => self::imageUrl($r->logo_path)], $rows);
         }
 
         return ['target' => self::PASSPORT_TARGET, 'stamps' => $stamps];

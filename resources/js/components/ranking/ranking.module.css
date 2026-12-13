@@ -82,6 +82,19 @@
   font-weight: 600;
 }
 
+/* Brand yang punya logo: tampilkan logo aslinya, bukan kode stan. */
+.codeLogo {
+  overflow: hidden;
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+
+.codeLogo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 .value {
   font-size: var(--fs-13-5);
   font-weight: 500;

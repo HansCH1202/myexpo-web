@@ -1,4 +1,4 @@
-import { Children, useSyncExternalStore } from "react";
+import { Children, useId, useSyncExternalStore } from "react";
 import { UpvoteButton } from "@/components/product/ProductButtons";
 import { useProductSheet } from "@/components/product/ProductSheet";
 import type { ProductView } from "@/components/product/types";
@@ -98,10 +98,14 @@ export function PostGrid({ children }: { children: React.ReactNode }) {
 function Poll({ postId, poll }: { postId: string; poll: NonNullable<PostView["poll"]> }) {
   const { run, busy } = useVisitorAction();
   const voted = poll.mine !== null;
+  const questionId = useId();
 
   return (
-    <fieldset className={styles.poll}>
-      <legend>{poll.question}</legend>
+    // Judul memakai <p>, bukan <legend>: di Safari legend panjang menimpa garis kotak.
+    <fieldset className={styles.poll} aria-labelledby={questionId}>
+      <p id={questionId} className={styles.pollQ}>
+        {poll.question}
+      </p>
       {poll.options.map((option) => {
         const pct = poll.total > 0 ? Math.round((option.votes / poll.total) * 100) : 0;
         const chosen = poll.mine === option.id;

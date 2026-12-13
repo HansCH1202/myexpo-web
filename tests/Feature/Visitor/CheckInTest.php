@@ -35,7 +35,8 @@ it('pengunjung check-in dengan QR yang benar, lalu stamp tampil di Passport', fu
     expect(checkinCount('dim-dan-sum'))->toBe(1);
 
     $this->actingAs($raka)->get('/c/G1')->assertInertia(fn ($page) => $page
-        ->where('passport.stamps.0.standCode', 'G1'));
+        ->where('passport.stamps.0.standCode', 'G1')
+        ->has('passport.stamps.0.logoUrl'));
 });
 
 it('check-in kedua di stan yang sama pada hari yang sama tidak dihitung lagi', function () {

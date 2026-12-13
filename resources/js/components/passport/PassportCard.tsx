@@ -10,7 +10,7 @@ const MONTHS = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", 
 
 export type PassportData = {
     target: number;
-    stamps: { standCode: string; name: string; color: string }[];
+    stamps: { standCode: string; name: string; color: string; logoUrl: string | null }[];
 };
 
 /** Info acara dari server (VisitorData::event). */
@@ -122,7 +122,7 @@ export function PassportCard({
                                 return (
                                     <span
                                         key={i}
-                                        className={`${styles.stamp} ${styles.on}`}
+                                        className={`${styles.stamp} ${styles.on}${c.logoUrl ? ` ${styles.logo}` : ""}`}
                                         style={
                                             {
                                                 "--c": `var(--${c.color})`,
@@ -130,7 +130,11 @@ export function PassportCard({
                                         }
                                         title={c.name}
                                     >
-                                        {c.standCode}
+                                        {c.logoUrl ? (
+                                            <img src={c.logoUrl} alt={c.name} />
+                                        ) : (
+                                            c.standCode
+                                        )}
                                     </span>
                                 );
                             },
