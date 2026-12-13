@@ -38,10 +38,11 @@ function useNoInputZoom() {
   useEffect(() => {
     const meta = document.querySelector<HTMLMetaElement>('meta[name="viewport"]');
     if (!meta) return;
-    const original = meta.content;
-    meta.content = `${original}, maximum-scale=1`;
+    // Tanpa kunci sementara dari resetZoomOnNavigate (lib/resetZoom.ts).
+    const base = meta.content.replace(/,\s*maximum-scale=[\d.]+/g, "");
+    meta.content = `${base}, maximum-scale=1.0`;
     return () => {
-      meta.content = original;
+      meta.content = base;
     };
   }, []);
 }

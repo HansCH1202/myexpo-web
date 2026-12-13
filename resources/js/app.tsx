@@ -6,8 +6,11 @@ import AdminLayout from "./Layouts/AdminLayout";
 import AuthLayout from "./Layouts/AuthLayout";
 import SellerLayout from "./Layouts/SellerLayout";
 import VisitorLayout from "./Layouts/VisitorLayout";
+import { resetZoomOnNavigate } from "./lib/resetZoom";
 
 const appName = "MyExpo";
+
+resetZoomOnNavigate();
 
 createInertiaApp({
   title: (title) => (title ? `${title} · ${appName}` : appName),
