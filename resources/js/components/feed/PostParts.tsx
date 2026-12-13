@@ -1,6 +1,6 @@
 
 import { Link } from "@inertiajs/react";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { PopularBadge } from "@/components/product/PopularBadge";
 import { ProductVisual } from "@/components/product/ProductVisual";
 import { StickerTag } from "@/components/product/StickerTag";
@@ -61,11 +61,33 @@ export function PostHeader({ business, category, time }: { business: Business; c
 }
 
 export function PostImage({ src }: { src: string }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    const dialog = ref.current;
+    if (!dialog) return;
+    if (open && !dialog.open) dialog.showModal();
+    if (!open && dialog.open) dialog.close();
+  }, [open]);
+
   return (
-    <div className={styles.image}>
-      {/* eslint-disable-next-line @next/next/no-img-element -- data URL lokal di mode demo */}
-      <img src={src} alt="" />
-    </div>
+    <>
+      {/* Pratinjau bisa terpotong tingginya: ketuk untuk melihat gambar utuh. */}
+      <button type="button" className={styles.image} onClick={() => setOpen(true)} aria-label="Lihat gambar penuh">
+        <img src={src} alt="" />
+      </button>
+      <dialog ref={ref} className={styles.lightbox} aria-label="Gambar postingan" onClose={() => setOpen(false)} onClick={() => setOpen(false)}>
+        {open ? (
+          <>
+            <button type="button" className={styles.lightboxClose} onClick={() => setOpen(false)} aria-label="Tutup">
+              <Icon name="x" />
+            </button>
+            <img src={src} alt="" />
+          </>
+        ) : null}
+      </dialog>
+    </>
   );
 }
 
