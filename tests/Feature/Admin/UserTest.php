@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\Accounts;
 use App\Support\AppDb;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -112,4 +113,55 @@ it('koordinator, penjual, dan pengunjung tidak bisa mereset password', function 
 
 it('tamu tidak bisa mereset password', function () {
     $this->postJson('/admin/pengguna/'.demoUser('sinta')->id.'/reset-password')->assertUnauthorized();
+});
+
+// --- Daftar pengunjung & pagination ------------------------------------------------
+
+it('admin dan koordinator melihat daftar pengunjung saja, tanpa data rahasia', function (string $username) {
+    $this->actingAs(demoUser($username))->get('/admin/pengunjung')
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('Admin/Pengguna')
+            ->where('kind', 'visitor')
+            ->where('canEdit', $username === 'admin')
+            ->has('users', 2)
+            ->where('users', fn ($users) => collect($users)->every(fn ($u) => $u['role'] === 'visitor'))
+            ->missing('users.0.password')
+            ->missing('users.0.wishlistToken'));
+})->with(['admin', 'dosen']);
+
+it('akun penjual dan panitia tidak muncul di daftar pengunjung walau dicari', function (string $q) {
+    $this->actingAs(demoUser('admin'))->get('/admin/pengunjung?q='.$q)
+        ->assertInertia(fn ($page) => $page->has('users', 0));
+})->with(['kopisenja', 'dimsum', 'admin', 'dosen']);
+
+it('mencari pengunjung lewat username', function () {
+    $this->actingAs(demoUser('admin'))->get('/admin/pengunjung?q=rak')
+        ->assertInertia(fn ($page) => $page->has('users', 1)->where('users.0.username', 'raka'));
+});
+
+it('penjual dan pengunjung tidak bisa melihat daftar pengunjung', function (string $username) {
+    $this->actingAs(demoUser($username))->get('/admin/pengunjung')->assertForbidden();
+})->with(['kopisenja', 'raka']);
+
+it('tamu yang membuka daftar pengunjung diarahkan ke halaman masuk', function () {
+    $this->get('/admin/pengunjung')->assertRedirect('/masuk');
+});
+
+it('daftar pengunjung dibagi 100 akun per halaman', function () {
+    foreach (range(1, 101) as $i) {
+        Accounts::create(sprintf('uji%03d', $i), 'password-kuat-1');
+    }
+    $admin = demoUser('admin');
+
+    $this->actingAs($admin)->get('/admin/pengunjung')
+        ->assertInertia(fn ($page) => $page->has('users', 100)
+            ->where('pagination.page', 1)->where('pagination.lastPage', 2)->where('pagination.total', 103));
+
+    $this->get('/admin/pengunjung?halaman=2')
+        ->assertInertia(fn ($page) => $page->has('users', 3)->where('pagination.page', 2));
+
+    // Halaman di luar jangkauan jatuh ke halaman terakhir, bukan galat.
+    $this->get('/admin/pengunjung?halaman=99')
+        ->assertInertia(fn ($page) => $page->where('pagination.page', 2));
 });

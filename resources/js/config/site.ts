@@ -94,4 +94,5 @@ export const adminNav: NavItem[] = [
   // Kuis dan Voucher disimpan dulu (halamannya masih ada, tidak di menu).
   { href: "/admin", label: "Daftar Bisnis", icon: "store" },
   { href: "/admin/pengguna", label: "Daftar Akun", icon: "user" },
+  { href: "/admin/pengunjung", label: "Daftar Pengunjung", icon: "badge" },
 ];

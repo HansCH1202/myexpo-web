@@ -1,4 +1,4 @@
-import { Head, router, useHttp } from "@inertiajs/react";
+import { Head, Link, router, useHttp } from "@inertiajs/react";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { useEffect, useRef, useState } from "react";
 import { PageIntro } from "@/components/ui/EmptyState";
@@ -9,6 +9,7 @@ import { cx, Pill, ui } from "@/components/ui/Controls";
 import { form } from "@/components/ui/Field";
 import { Icon } from "@/components/ui/Icon";
 import { formatNumber } from "@/lib/format";
+import { formatDate } from "@/lib/time";
 import s from "@/Pages/Penjual/parts/seller.module.css";
 import { Sheet } from "@/components/ui/Sheet";
 import { useToast } from "@/components/ui/Toast";
@@ -26,18 +27,46 @@ type Account = {
   mustChangePassword: boolean;
   logoUrl: string | null;
   color: string;
+  joinedAt: string | null;
+};
+
+type Kind = "seller" | "visitor";
+type Pagination = { page: number; lastPage: number; total: number; perPage: number };
+
+/** Teks yang berbeda antara Daftar Akun (penjual) dan Daftar Pengunjung. */
+const copy: Record<Kind, { title: string; path: string; search: string; placeholder: string; empty: string; none: string; noneHint: string }> = {
+  seller: {
+    title: "Daftar Akun",
+    path: "/admin/pengguna",
+    search: "Cari akun penjual",
+    placeholder: "Cari username, nama brand, atau kode stan",
+    empty: "Coba username, nama brand, atau kode stan lain.",
+    none: "Belum ada akun penjual",
+    noneHint: "Akun penjual dibuat saat brand didaftarkan di Daftar Bisnis.",
+  },
+  visitor: {
+    title: "Daftar Pengunjung",
+    path: "/admin/pengunjung",
+    search: "Cari akun pengunjung",
+    placeholder: "Cari username atau nama",
+    empty: "Coba username atau nama lain.",
+    none: "Belum ada akun pengunjung",
+    noneHint: "Akun pengunjung dibuat sendiri oleh pengunjung lewat halaman Daftar.",
+  },
 };
 
 type Props = {
   canEdit: boolean;
   meId: string;
+  kind: Kind;
   query: string;
-  hasMore: boolean;
+  pagination: Pagination;
   counts: Partial<Record<AppRole, number>>;
   users: Account[];
 };
 
-export default function Pengguna({ canEdit, meId, query, hasMore, counts, users }: Props) {
+export default function Pengguna({ kind, canEdit, meId, query, pagination, counts, users }: Props) {
+  const text = copy[kind];
   const [confirm, confirmDialog] = useConfirm();
   const toast = useToast();
   const http = useHttp({});
@@ -52,7 +81,7 @@ export default function Pengguna({ canEdit, meId, query, hasMore, counts, users 
       return;
     }
     const t = setTimeout(() => {
-      router.get("/admin/pengguna", search.trim() ? { q: search.trim() } : {}, {
+      router.get(text.path, search.trim() ? { q: search.trim() } : {}, {
         preserveState: true,
         preserveScroll: true,
         replace: true,
@@ -82,25 +111,25 @@ export default function Pengguna({ canEdit, meId, query, hasMore, counts, users 
 
   return (
     <>
-      <Head title="Daftar Akun" />
+      <Head title={text.title} />
       <PageIntro
         title={
           <span className={styles.titleRow}>
-            Daftar Akun
-            <span className={cx(s.count, "num")} title="Jumlah akun penjual">
-              {formatNumber(counts.seller ?? 0)}
+            {text.title}
+            <span className={cx(s.count, "num")} title={kind === "seller" ? "Jumlah akun penjual" : "Jumlah akun pengunjung"}>
+              {formatNumber(counts[kind] ?? 0)}
             </span>
           </span>
         }
       />
       <label className={styles.search}>
         <Icon name="search" />
-        <span className="visually-hidden">Cari akun penjual</span>
+        <span className="visually-hidden">{text.search}</span>
         <input
           type="search"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Cari username, nama brand, atau kode stan"
+          placeholder={text.placeholder}
           autoComplete="off"
           enterKeyHint="search"
         />
@@ -123,7 +152,10 @@ export default function Pengguna({ canEdit, meId, query, hasMore, counts, users 
                 </span>
                 <span className={styles.brandText}>
                   <b>{u.businessName ?? u.displayName ?? u.username}</b>
-                  <small>{u.username}</small>
+                  <small>
+                    {u.username}
+                    {kind === "visitor" && u.joinedAt ? ` · daftar ${formatDate(u.joinedAt)}` : ""}
+                  </small>
                 </span>
               </div>
               {u.mustChangePassword ? <Pill color="orange">Wajib ganti password</Pill> : null}
@@ -141,14 +173,14 @@ export default function Pengguna({ canEdit, meId, query, hasMore, counts, users 
           title="Akun tidak ditemukan"
           primary={{ label: "Hapus pencarian", icon: "x", onClick: () => setSearch("") }}
         >
-          Tidak ada akun penjual yang cocok dengan “{search.trim()}”. Coba username, nama brand, atau kode stan lain.
+          Tidak ada akun yang cocok dengan “{search.trim()}”. {text.empty}
         </EmptyCard>
       ) : (
-        <EmptyCard art="store" title="Belum ada akun penjual">
-          Akun penjual dibuat saat brand didaftarkan di Daftar Bisnis.
+        <EmptyCard art={kind === "seller" ? "store" : "search"} title={text.none}>
+          {text.noneHint}
         </EmptyCard>
       )}
-      {hasMore ? <p className={ui.note}>Menampilkan 100 akun pertama. Ketik username untuk mencari yang lain.</p> : null}
+      <Pager path={text.path} query={query} pagination={pagination} />
 
       <Sheet open={reset !== null} onClose={() => setReset(null)} title="Password baru" size="sm">
         {reset ? (
@@ -164,5 +196,71 @@ export default function Pengguna({ canEdit, meId, query, hasMore, counts, users 
       </Sheet>
       {confirmDialog}
     </>
+  );
+}
+
+function pageHref(path: string, query: string, page: number) {
+  const params = new URLSearchParams();
+  if (query) params.set("q", query);
+  if (page > 1) params.set("halaman", String(page));
+  const qs = params.toString();
+  return qs ? `${path}?${qs}` : path;
+}
+
+/** Nomor halaman yang ditampilkan: awal, akhir, dan tetangga halaman aktif; sisanya "…". */
+function pageNumbers(page: number, last: number): (number | "gap")[] {
+  const wanted = [...new Set([1, last, page - 1, page, page + 1])].filter((n) => n >= 1 && n <= last).sort((a, b) => a - b);
+  const out: (number | "gap")[] = [];
+  wanted.forEach((n, i) => {
+    if (i > 0 && n - wanted[i - 1] > 1) out.push("gap");
+    out.push(n);
+  });
+  return out;
+}
+
+/** 100 akun per halaman; pagination hanya tampil bila lebih dari 1 halaman. */
+function Pager({ path, query, pagination }: { path: string; query: string; pagination: Pagination }) {
+  const { page, lastPage, total, perPage } = pagination;
+  if (lastPage <= 1) return null;
+  const from = (page - 1) * perPage + 1;
+  const to = Math.min(page * perPage, total);
+  const step = (target: number, label: string, flip: boolean) =>
+    target >= 1 && target <= lastPage ? (
+      <Link href={pageHref(path, query, target)} className={cx(styles.pagerStep, flip && styles.flip)} aria-label={label} preserveScroll={false}>
+        <Icon name="right" size={16} />
+      </Link>
+    ) : (
+      <span className={cx(styles.pagerStep, flip && styles.flip)} aria-hidden="true">
+        <Icon name="right" size={16} />
+      </span>
+    );
+
+  return (
+    <nav className={styles.pager} aria-label="Halaman akun">
+      <div className={styles.pagerBar}>
+        <small className={cx(styles.pagerInfo, "num")}>
+          {formatNumber(from)}–{formatNumber(to)} dari {formatNumber(total)}
+        </small>
+        {step(page - 1, "Halaman sebelumnya", true)}
+        {pageNumbers(page, lastPage).map((n, i) =>
+          n === "gap" ? (
+            <span key={`gap${i}`} className={styles.pagerGap} aria-hidden="true">
+              …
+            </span>
+          ) : (
+            <Link
+              key={n}
+              href={pageHref(path, query, n)}
+              className={cx(styles.pagerNum, n === page && styles.pagerOn)}
+              aria-current={n === page ? "page" : undefined}
+              aria-label={`Halaman ${n}`}
+            >
+              {n}
+            </Link>
+          ),
+        )}
+        {step(page + 1, "Halaman berikutnya", false)}
+      </div>
+    </nav>
   );
 }

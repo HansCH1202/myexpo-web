@@ -1,4 +1,5 @@
 import { CategoryDivider } from "@/components/product/CategoryChips";
+import { useDebounced } from "@/lib/useDebounced";
 import { EmptyCard } from "@/components/product/EmptyCard";
 import { Head, Link } from "@inertiajs/react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -66,7 +67,8 @@ export default function Peta({ initialStand, initialBatch, batchDays, businesses
   const productsOf = (id: string) => productNames[id] ?? [];
   const colorOf = (b: Business | undefined) => mapColor(categoryById.get(b?.categoryId ?? -1));
   const zoneOf = (b: Business) => b.zone || parseStandCode(b.standCode)?.tent.island.code || "-";
-  const q = query.trim().toLowerCase();
+  // Disaring setelah berhenti mengetik (debounce), supaya daftar tidak berkedip setiap huruf.
+  const q = useDebounced(query).trim().toLowerCase();
   const sorted = [...shown]
     .sort((a, b) => standOrder(a.standCode) - standOrder(b.standCode))
     .filter((b) => {

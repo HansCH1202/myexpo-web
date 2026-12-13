@@ -346,3 +346,81 @@
 .metricsSales > * {
   width: 100%;
 }
+
+/* Pagination Daftar Akun / Daftar Pengunjung (100 akun per halaman). Gaya sama dengan Jelajahi. */
+/* Mengambang di bawah layar (seperti Jelajahi), jadi tidak perlu gulir sampai akun ke-100. */
+.pager {
+  position: sticky;
+  bottom: 16px;
+  z-index: 5;
+  display: flex;
+  justify-content: center;
+  margin-top: 20px;
+  pointer-events: none;
+}
+
+.pagerBar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: var(--panel);
+  box-shadow: 0 8px 24px -10px rgba(24, 24, 27, 0.25);
+  pointer-events: auto;
+}
+
+/* Keterangan "1–100 dari 112 akun" di dalam bilah, sebelum tombol halaman. */
+.pagerInfo {
+  padding: 0 8px 0 6px;
+  font-size: var(--fs-12-5);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* HP: di atas navigasi bawah. */
+@media (max-width: 767px) {
+  .pager {
+    bottom: calc(var(--bottom-nav-h, 0px) + 12px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+.pagerNum,
+.pagerStep {
+  min-width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  padding: 0 8px;
+  border-radius: 9px;
+  font-size: var(--fs-13-5);
+  font-weight: 500;
+  color: var(--fg);
+  text-decoration: none;
+}
+
+.pagerNum:hover,
+a.pagerStep:hover {
+  background: var(--sunken);
+}
+
+.pagerOn,
+.pagerOn:hover {
+  background: var(--solid-bg);
+  color: var(--solid-fg);
+}
+
+span.pagerStep {
+  color: var(--faint);
+}
+
+.pagerGap {
+  min-width: 20px;
+  text-align: center;
+  color: var(--faint);
+}
+
+.flip svg {
+  transform: scaleX(-1);
+}

@@ -7,7 +7,7 @@ use App\Http\Controllers\Admin\VoucherRecapController;
 use Illuminate\Support\Facades\Route;
 
 /*
-| Area ADMIN & KOORDINATOR.
+| Area ADMIN & KOORDINATOR. Pemilik file: sesi admin.
 | Sudah otomatis: prefix /admin, nama route admin.*, middleware auth + role:admin,coordinator.
 | Koordinator (dosen) HANYA melihat: setiap aksi ubah wajib ->middleware('role:admin')
 | dan dicek ulang di controller.
@@ -18,6 +18,7 @@ Route::get('/', [BusinessController::class, 'index'])->name('dashboard');
 Route::get('/bisnis', fn () => redirect()->route('admin.dashboard'))->name('businesses.index');
 Route::get('/bisnis/{business}/metrik', [BusinessMetricsController::class, 'show'])->whereUuid('business')->name('businesses.metrics');
 Route::get('/pengguna', [UserController::class, 'index'])->name('users.index');
+Route::get('/pengunjung', [UserController::class, 'visitors'])->name('visitors.index');
 Route::get('/voucher', [VoucherRecapController::class, 'index'])->name('vouchers.index');
 
 Route::middleware('role:admin')->group(function () {

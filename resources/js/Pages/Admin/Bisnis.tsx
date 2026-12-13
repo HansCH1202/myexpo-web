@@ -1,4 +1,5 @@
 import { Head, Link, router, useForm, useHttp } from "@inertiajs/react";
+import { useDebounced } from "@/lib/useDebounced";
 import { useState } from "react";
 import { categoryIcon } from "@/components/product/categoryIcon";
 import { EmptyCard } from "@/components/product/EmptyCard";
@@ -75,7 +76,8 @@ export default function Bisnis({ canEdit, viewerName, summary, businesses, categ
   const [editing, setEditing] = useState<AdminBusiness | null>(null);
   const [created, setCreated] = useState<Created | null>(null);
 
-  const q = query.trim().toLowerCase();
+  // Disaring setelah berhenti mengetik (debounce), supaya daftar tidak berkedip setiap huruf.
+  const q = useDebounced(query).trim().toLowerCase();
   const list = businesses.filter(
     (b) =>
       inBatch(b.batch, Number(batch)) &&
