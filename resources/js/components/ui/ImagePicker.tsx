@@ -30,19 +30,7 @@ async function resize(file: File, width: number, height: number, crop: boolean):
   // Ikuti orientasi EXIF foto HP (foto tegak tidak tampil miring).
   const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
   if (!crop) {
-    // Gambar (hampir) persegi dipotong sedikit jadi 4:3 supaya tidak terlalu tinggi.
-    const ratio = bitmap.width / bitmap.height;
-    if (ratio >= 0.8 && ratio < 1.3) {
-      const sh = bitmap.width * 0.75 > bitmap.height ? bitmap.height : bitmap.width * 0.75;
-      const sw = sh / 0.75;
-      const w = Math.min(width, Math.round(sw));
-      const h = Math.round(w * 0.75);
-      const [canvas, ctx] = whiteCanvas(w, h);
-      ctx.drawImage(bitmap, (bitmap.width - sw) / 2, (bitmap.height - sh) / 2, sw, sh, 0, 0, w, h);
-      bitmap.close();
-      return canvas.toDataURL("image/jpeg", 0.82);
-    }
-    // Selain itu: rasio asli dipertahankan, hanya diperkecil agar muat dalam batas.
+    // Gambar postingan: rasio asli dipertahankan (tidak dipotong), hanya diperkecil agar muat dalam batas.
     const k = Math.min(1, width / bitmap.width, height / bitmap.height);
     const [canvas, ctx] = whiteCanvas(Math.round(bitmap.width * k), Math.round(bitmap.height * k));
     ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
