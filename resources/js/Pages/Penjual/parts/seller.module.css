@@ -2014,3 +2014,33 @@
     font-size: 12px;
   }
 }
+
+/* Tombol QR mengambang (SellerLayout). Hanya di bawah 1024px: di layar lebar ada kartu QR di sidebar. */
+.qrFab {
+  position: fixed;
+  right: 16px;
+  bottom: calc(var(--bottom-nav-h, 0px) + 16px + env(safe-area-inset-bottom, 0px));
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 18px 0 14px;
+  border-radius: 999px;
+  background: var(--solid-bg);
+  color: var(--solid-fg);
+  font-size: var(--fs-14);
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 10px 24px -8px rgba(24, 24, 27, 0.45);
+}
+
+.qrFab:active {
+  transform: scale(0.97);
+}
+
+@media (min-width: 1024px) {
+  .qrFab {
+    display: none;
+  }
+}

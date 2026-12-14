@@ -14,6 +14,7 @@ import {
   ISLANDS,
   LANDMARKS,
   parseStandCode,
+  RESERVED_SLOTS,
   SLOT_R,
   TENT_SIZE,
   TENTS,
@@ -242,7 +243,8 @@ export default function Peta({ initialStand, initialBatch, batchDays, businesses
                           ? [t.x, t.y, t.x, t.y + TENT_SIZE]
                           : [t.x + TENT_SIZE, t.y, t.x + TENT_SIZE, t.y + TENT_SIZE];
                   const edges = on ? t.slots.filter((sl) => byCode.get(sl.code)).map(sideOf) : [];
-                  const names = t.slots.map((s) => byCode.get(s.code)?.name).filter(Boolean);
+                  const names = t.slots.map((s) => byCode.get(s.code)?.name ?? RESERVED_SLOTS[s.code]).filter(Boolean);
+                  const note = t.reserved ?? t.slots.map((s) => (byCode.get(s.code) ? null : RESERVED_SLOTS[s.code])).find(Boolean);
                   return (
                     <g
                       key={t.letter}
@@ -265,12 +267,13 @@ export default function Peta({ initialStand, initialBatch, batchDays, businesses
                       {edges.map((e) => (
                         <line key={e.join()} x1={e[0]} y1={e[1]} x2={e[2]} y2={e[3]} className={styles.tentEdge} />
                       ))}
-                      <text x={t.x + TENT_SIZE / 2} y={t.y + (t.reserved ? 1.4 : 1.9)} className={styles.tentNo}>
+                      {/* Tulisan di dalam kotak: tenda penuh (Sponsor, dst.) atau slot khusus panitia (HIMA MBTI). */}
+                      <text x={t.x + TENT_SIZE / 2} y={t.y + (note ? 1.4 : 1.9)} className={styles.tentNo}>
                         {t.letter}
                       </text>
-                      {t.reserved ? (
+                      {note ? (
                         <text x={t.x + TENT_SIZE / 2} y={t.y + 2.3} className={styles.tentNote}>
-                          {t.reserved}
+                          {note}
                         </text>
                       ) : null}
                     </g>
@@ -445,6 +448,9 @@ function SlotMark({
   selected: boolean;
   onPick: () => void;
 }) {
+  const reserved = RESERVED_SLOTS[slot.code];
+  // Slot khusus panitia: tidak digambar di sini; tulisannya ada di dalam kotak tenda.
+  if (!business && reserved) return null;
   if (!business) {
     return <circle cx={slot.cx} cy={slot.cy} r={SLOT_R * 0.75} className={styles.slotEmpty} aria-hidden="true" />;
   }
@@ -569,6 +575,10 @@ function TentDetail({
                       </span>
                     ) : null}
                   </Link>
+                ) : RESERVED_SLOTS[s.code] ? (
+                  <span className={styles.seatEmpty}>
+                    {s.code}: {RESERVED_SLOTS[s.code]}
+                  </span>
                 ) : (
                   <>
                     <BrandMark business={undefined} color="muted" code={s.code} />

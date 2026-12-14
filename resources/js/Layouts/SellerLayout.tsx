@@ -1,7 +1,9 @@
+import { Link, usePage } from "@inertiajs/react";
 import { useEffect } from "react";
 import { AppShell } from "@/components/layout/AppShell";
 import { AppProviders } from "@/components/layout/AppProviders";
 import { useAlwaysLight } from "@/components/layout/useAlwaysLight";
+import { Icon } from "@/components/ui/Icon";
 import { sellerNav } from "@/config/site";
 import { SellerHeaderActions, SellerSidebarFooter } from "@/Pages/Penjual/parts/SellerSidebar";
 import s from "@/Pages/Penjual/parts/seller.module.css";
@@ -25,6 +27,7 @@ export default function SellerLayout({ children }: { children: React.ReactNode }
         floating
       >
         <div className={s.page}>{children}</div>
+        <QrFab />
       </AppShell>
     </AppProviders>
   );
@@ -45,4 +48,19 @@ function useNoInputZoom() {
       meta.content = base;
     };
   }, []);
+}
+
+/**
+ * Tombol QR mengambang di HP/tablet (di bawah 1024px tidak ada sidebar dengan kartu "Buka QR stan").
+ * Disembunyikan di halaman QR sendiri dan di Kasir (sudah punya bilah keranjang di bawah).
+ */
+function QrFab() {
+  const url = usePage().url;
+  if (url.startsWith("/penjual/qr") || url.startsWith("/penjual/kasir")) return null;
+  return (
+    <Link href="/penjual/qr" className={s.qrFab} aria-label="Buka QR check-in stan" title="QR check-in stan">
+      <Icon name="scan" size={22} />
+      <span>QR Stan</span>
+    </Link>
+  );
 }

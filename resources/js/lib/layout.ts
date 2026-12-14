@@ -47,6 +47,9 @@ export const ISLANDS: Island[] = [
 /** Tenda penuh (bukan slot brand). */
 export const RESERVED: Record<string, string> = { AE: "Tel-U Fresh", AI: "Sponsor", AJ: "Endowment" };
 
+/** Slot khusus panitia: hanya label di peta (tanpa akun/profil bisnis), tidak bisa diberikan ke brand. */
+export const RESERVED_SLOTS: Record<string, string> = { S2: "HIMA MBTI" };
+
 export const LANDMARKS = {
   stage: { x: 13, y: 4, w: 10, h: 4, label: "Panggung" },
   gate: { x: 9, y: 45.6, w: 18, h: 0.6, label: "Gerbang masuk-keluar" },
@@ -78,7 +81,8 @@ export const TENTS: Tent[] = ISLANDS.flatMap((island) =>
   }),
 );
 
-export const SLOTS: Slot[] = TENTS.flatMap((t) => t.slots);
+/** Slot yang bisa diisi brand (tanpa slot khusus panitia). */
+export const SLOTS: Slot[] = TENTS.flatMap((t) => t.slots).filter((s) => !RESERVED_SLOTS[s.code]);
 
 /** Kode stan: huruf tenda (A–Z, AA–AL) + slot 1/2, mis. "AF2". */
 export const STAND_CODE_RE = /^([A-Z]|A[A-L])([12])$/;
@@ -86,6 +90,7 @@ export const STAND_CODE_RE = /^([A-Z]|A[A-L])([12])$/;
 export function parseStandCode(code: string): { tent: Tent; slot: 1 | 2 } | null {
   const m = STAND_CODE_RE.exec(code.trim().toUpperCase());
   if (!m) return null;
+  if (RESERVED_SLOTS[`${m[1]}${m[2]}`]) return null;
   const tent = TENTS.find((t) => t.letter === m[1] && !t.reserved);
   return tent ? { tent, slot: Number(m[2]) as 1 | 2 } : null;
 }

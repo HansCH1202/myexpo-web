@@ -42,7 +42,10 @@ final class StandLayout
     /** Tenda penuh (bukan slot brand). */
     public const RESERVED = ['AE' => 'Tel-U Fresh', 'AI' => 'Sponsor', 'AJ' => 'Endowment'];
 
-    public const CODE_MESSAGE = 'Kode stan harus huruf tenda A–AL + slot 1/2, mis. AF2 (tenda AE, AI, dan AJ khusus Tel-U Fresh/sponsor/endowment).';
+    /** Slot khusus panitia (hanya label di peta, tanpa akun/profil bisnis). Tidak bisa diberikan ke brand. */
+    public const RESERVED_SLOTS = ['S2' => 'HIMA MBTI'];
+
+    public const CODE_MESSAGE = 'Kode stan harus huruf tenda A–AL + slot 1/2, mis. AF2 (tenda AE, AI, dan AJ khusus Tel-U Fresh/sponsor/endowment; S2 khusus HIMA MBTI).';
 
     /** Rapikan masukan: spasi dibuang, huruf besar. */
     public static function normalize(?string $code): string
@@ -55,7 +58,7 @@ final class StandLayout
      */
     public static function parse(string $code): ?array
     {
-        if (! preg_match(self::CODE_REGEX, $code, $m) || isset(self::RESERVED[$m[1]])) {
+        if (! preg_match(self::CODE_REGEX, $code, $m) || isset(self::RESERVED[$m[1]]) || isset(self::RESERVED_SLOTS[$code])) {
             return null;
         }
         foreach (self::ISLANDS as $zone => $tents) {
