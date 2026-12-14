@@ -48,7 +48,7 @@ export const ISLANDS: Island[] = [
 export const RESERVED: Record<string, string> = { AE: "Tel-U Fresh", AI: "Sponsor", AJ: "Endowment" };
 
 /** Slot khusus panitia: hanya label di peta (tanpa akun/profil bisnis), tidak bisa diberikan ke brand. */
-export const RESERVED_SLOTS: Record<string, string> = { S2: "HIMA MBTI" };
+export const RESERVED_SLOTS: Record<string, string> = { S2: "HIMA MBTI", AL2: "Pending" };
 
 export const LANDMARKS = {
   stage: { x: 13, y: 4, w: 10, h: 4, label: "Panggung" },

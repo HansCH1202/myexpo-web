@@ -146,6 +146,7 @@ it('menolak kode stan yang sudah dipakai, di luar denah, atau beda kategori tend
     'format salah' => [['stand_code' => '17C'], 'stand_code'],
     'tenda sponsor' => [['stand_code' => 'AI1'], 'stand_code'],
     'slot khusus HIMA MBTI' => [['stand_code' => 'S2'], 'stand_code'],
+    'slot pending' => [['stand_code' => 'AL2'], 'stand_code'],
     'batch salah' => [['batch' => 4], 'batch'],
     'username terpakai' => [['username' => 'raka'], 'username'],
     'username tidak valid' => [['username' => '<Seblak Juara>'], 'username'],
