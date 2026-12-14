@@ -3,7 +3,7 @@ import { useState } from "react";
 import { EmptyCard } from "@/components/product/EmptyCard";
 import { ProductVisual } from "@/components/product/ProductVisual";
 import { cx, Pill, Tabs, ui } from "@/components/ui/Controls";
-import { Field, form } from "@/components/ui/Field";
+import { Field, form, parseRupiah } from "@/components/ui/Field";
 import { Icon } from "@/components/ui/Icon";
 import { Sheet, sheetFooter } from "@/components/ui/Sheet";
 import { useToast } from "@/components/ui/Toast";
@@ -38,6 +38,8 @@ type SaleRow = {
   cancelReason: string | null;
   cancelKind: "cancel" | "edit" | null;
   hasVoucher: boolean;
+  /** Potongan dari paket bundling (harga paket ditetapkan penjual), bukan voucher. */
+  isBundle: boolean;
   codes: string | null;
   items: { productName: string; quantity: number; unitPrice: number }[];
 };
@@ -112,6 +114,9 @@ export default function Kasir({
     reason: string;
   } | null>(null);
   const [cancelling, setCancelling] = useState<SaleRow | null>(null);
+  // Paket bundling: penjual menetapkan sendiri harga total isi keranjang (tidak bisa digabung voucher).
+  const [useBundle, setUseBundle] = useState(false);
+  const [bundlePrice, setBundlePrice] = useState("");
 
   const lines = cart
     .map((l) => ({
@@ -130,7 +135,18 @@ export default function Kasir({
     useVoucher && badge && !belowMin
       ? Math.min(badge.voucher.discountValue, subtotal - ownDiscount)
       : 0;
-  const discount = ownDiscount + badgeDiscount;
+  const itemCount = lines.reduce((n, l) => n + l.quantity, 0);
+  const bundleValue = useBundle ? parseRupiah(bundlePrice) : 0;
+  // Sama dengan Cashier::record: min. 2 barang, harga paket 1 .. (harga normal - 1).
+  const bundleProblem = !useBundle
+    ? null
+    : itemCount < 2
+      ? "Paket minimal berisi 2 barang."
+      : bundleValue >= subtotal
+        ? `Harga paket harus lebih murah dari harga normal (${formatRupiah(subtotal)}).`
+        : null;
+  const bundleDiscount = useBundle && bundleValue > 0 && !bundleProblem ? subtotal - bundleValue : 0;
+  const discount = ownDiscount + badgeDiscount + bundleDiscount;
   const total = subtotal - discount;
 
   const add = (productId: string, delta = 1) =>
@@ -146,6 +162,8 @@ export default function Kasir({
 
   const resetForm = () => {
     setCart([]);
+    setUseBundle(false);
+    setBundlePrice("");
     setUseVoucher(false);
     setCode("");
     setApplied([]);
@@ -228,6 +246,7 @@ export default function Kasir({
         })),
         payment_method: DEFAULT_METHOD,
         voucher_codes: useVoucher ? applied.map((a) => a.code) : [],
+        bundle_price: useBundle ? bundleValue : null,
       },
       {
         preserveScroll: true,
@@ -285,7 +304,7 @@ export default function Kasir({
           {sale.discount > 0 ? (
             <>
               <i className={styles.saleSep} aria-hidden="true" />
-              voucher {sale.codes ?? ""} (−
+              {sale.isBundle ? "paket" : `voucher ${sale.codes ?? ""}`} (−
               {formatRupiah(sale.discount)})
             </>
           ) : null}
@@ -441,9 +460,44 @@ export default function Kasir({
                 <label className={cx(form.check, styles.voucherCheck)}>
                   <input
                     type="checkbox"
+                    checked={useBundle}
+                    onChange={(e) => {
+                      setUseBundle(e.target.checked);
+                      if (e.target.checked) {
+                        setUseVoucher(false);
+                        setApplied([]);
+                        setRejected(null);
+                      }
+                    }}
+                  />
+                  Paket bundling
+                </label>
+
+                {useBundle ? (
+                  <div className={styles.voucher}>
+                    <label className="visually-hidden" htmlFor="bundle-price">
+                      Harga paket (Rp)
+                    </label>
+                    <input
+                      id="bundle-price"
+                      className={cx(form.input, form.body)}
+                      inputMode="numeric"
+                      value={bundlePrice ? formatRupiah(parseRupiah(bundlePrice)) : ""}
+                      placeholder="Harga paket, mis. Rp25.000"
+                      autoComplete="off"
+                      onChange={(e) => setBundlePrice(e.target.value.replace(/[^\d]/g, "").slice(0, 9))}
+                    />
+                    {bundleValue > 0 && bundleProblem ? <small className={styles.warn}>{bundleProblem}</small> : null}
+                  </div>
+                ) : null}
+
+                <label className={cx(form.check, styles.voucherCheck)}>
+                  <input
+                    type="checkbox"
                     checked={useVoucher}
                     onChange={(e) => {
                       setUseVoucher(e.target.checked);
+                      if (e.target.checked) setUseBundle(false);
                       if (!e.target.checked) {
                         setApplied([]);
                         setRejected(null);
@@ -561,6 +615,12 @@ export default function Kasir({
                       <dd className="num">−{formatRupiah(badgeDiscount)}</dd>
                     </div>
                   ) : null}
+                  {bundleDiscount > 0 ? (
+                    <div>
+                      <dt>Potongan paket</dt>
+                      <dd className="num">−{formatRupiah(bundleDiscount)}</dd>
+                    </div>
+                  ) : null}
                   <div className={styles.total}>
                     <dt>Total</dt>
                     <dd className="num">{formatRupiah(total)}</dd>
@@ -569,7 +629,13 @@ export default function Kasir({
                 <button
                   type="button"
                   className={cx(ui.btn, ui.solid, ui.block)}
-                  disabled={busy || !cart.length || (useVoucher && !voucherOk) || Boolean(belowMin)}
+                  disabled={
+                    busy ||
+                    !cart.length ||
+                    (useVoucher && !voucherOk) ||
+                    Boolean(belowMin) ||
+                    (useBundle && (bundleValue < 1 || Boolean(bundleProblem)))
+                  }
                   onClick={save}
                 >
                   <Icon name="check" size={16} />
@@ -667,7 +733,7 @@ export default function Kasir({
           <button
             type="button"
             className={cx(ui.btn, ui.solid)}
-            disabled={busy || (useVoucher && !voucherOk) || Boolean(belowMin)}
+            disabled={busy || (useVoucher && !voucherOk) || Boolean(belowMin) || (useBundle && (bundleValue < 1 || Boolean(bundleProblem)))}
             onClick={save}
           >
             <Icon name="check" size={16} />

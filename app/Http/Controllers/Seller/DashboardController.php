@@ -72,6 +72,7 @@ class DashboardController extends SellerController
             'id' => $sale['id'],
             'total' => $sale['total'],
             'discount' => $sale['discount'],
+            'isBundle' => $sale['isBundle'],
             'createdAt' => $sale['createdAt'],
             'items' => array_map(fn ($i) => ['productName' => $i['productName'], 'quantity' => $i['quantity']], $sale['items']),
         ], array_slice(array_values(array_filter(

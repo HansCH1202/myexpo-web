@@ -103,6 +103,9 @@ final class Cashier
      *
      * @param  list<array{product_id: string, quantity: int|string}>  $items
      * @param  list<?string>  $voucherCodes  0–2 kode
+     * @param  ?int  $bundlePrice  Paket bundling: harga total yang ditetapkan penjual untuk isi keranjang
+     *                             (min. 2 barang, lebih murah dari harga katalog, tanpa voucher).
+     *                             Selisihnya dicatat sebagai potongan.
      * @return string id transaksi
      */
     public static function record(
@@ -112,6 +115,7 @@ final class Cashier
         array $voucherCodes = [],
         ?string $recorderName = null,
         ?string $note = null,
+        ?int $bundlePrice = null,
     ): string {
         $uid = AppDb::userId();
         $biz = self::sellerBusiness('Hanya akun penjual yang bisa mencatat penjualan.');
@@ -157,6 +161,17 @@ final class Cashier
         }
         if (count($codes) === 2 && $codes[0] === $codes[1]) {
             throw new BusinessRuleException('Kode voucher yang sama dimasukkan dua kali.');
+        }
+        if ($bundlePrice !== null) {
+            if ($codes !== []) {
+                throw new BusinessRuleException('Paket bundling tidak bisa digabung dengan voucher.');
+            }
+            if (array_sum(array_map(fn ($l) => $l[1], $lines)) < 2) {
+                throw new BusinessRuleException('Paket bundling minimal berisi 2 barang.');
+            }
+            if ($bundlePrice < 1 || $bundlePrice >= $subtotal) {
+                throw new BusinessRuleException('Harga paket harus lebih murah dari harga normal (Rp'.number_format($subtotal, 0, ',', '.').').');
+            }
         }
 
         $bizClaim = $bizVoucher = $badgeClaim = $badgeVoucher = null;
@@ -214,6 +229,8 @@ final class Cashier
             };
         }
         $discBadge = $badgeVoucher === null ? 0 : min((int) $badgeVoucher->discount_value, $subtotal - $discBiz);
+        // Paket bundling (tanpa voucher): potongan = harga katalog - harga paket dari penjual.
+        $discBundle = $bundlePrice === null ? 0 : $subtotal - $bundlePrice;
 
         $saleId = (string) Str::uuid();
         $now = Jakarta::nowUtc();
@@ -222,7 +239,7 @@ final class Cashier
                 voucher_claim_id, badge_claim_id, badge_discount, note, sold_on, created_at)
              values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
             [
-                $saleId, $biz, $uid, self::blankToNull($recorderName), $paymentMethod, $subtotal, $discBiz + $discBadge,
+                $saleId, $biz, $uid, self::blankToNull($recorderName), $paymentMethod, $subtotal, $discBiz + $discBadge + $discBundle,
                 $bizClaim, $badgeClaim, $discBadge, self::blankToNull($note), Jakarta::today(), $now,
             ],
         );
@@ -243,9 +260,10 @@ final class Cashier
             [$saleId, $uid, json_encode([
                 'items' => array_map(fn ($l) => ['product_id' => $l[0]->id, 'quantity' => $l[1]], $lines),
                 'subtotal' => $subtotal,
-                'discount' => $discBiz + $discBadge,
+                'discount' => $discBiz + $discBadge + $discBundle,
                 'payment_method' => $paymentMethod,
                 'voucher_codes' => $codes,
+                'bundle_price' => $bundlePrice,
             ])],
         );
 

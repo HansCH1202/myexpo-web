@@ -53,6 +53,8 @@ export type Sales = {
     id: string;
     total: number;
     discount: number;
+    /** Potongan dari paket bundling, bukan voucher. */
+    isBundle: boolean;
     createdAt: string;
     items: { productName: string; quantity: number }[];
   }[];
@@ -373,7 +375,7 @@ export function SalesCell({
             </div>
             {sales.discount ? (
               <div>
-                <span>Potongan voucher</span>
+                <span>Potongan</span>
                 <b className="num">{formatRupiah(sales.discount)}</b>
               </div>
             ) : null}
@@ -390,7 +392,7 @@ export function SalesCell({
                 </div>
                 <small>
                   {x.items.map((i) => `${i.quantity}× ${i.productName}`).join(", ")}
-                  {x.discount > 0 ? ` · voucher −${formatRupiah(x.discount)}` : ""}
+                  {x.discount > 0 ? ` · ${x.isBundle ? "paket" : "voucher"} −${formatRupiah(x.discount)}` : ""}
                 </small>
               </li>
             ))}

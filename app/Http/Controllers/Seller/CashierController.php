@@ -124,6 +124,8 @@ class CashierController extends SellerController
             'cancelReason' => $s->cancel_reason,
             'cancelKind' => $s->cancel_kind,
             'hasVoucher' => (bool) ($s->has_voucher || $s->has_badge),
+            // Potongan tanpa voucher hanya bisa berasal dari paket bundling (Cashier::record).
+            'isBundle' => (int) $s->discount > 0 && ! $s->has_voucher && ! $s->has_badge,
             'codes' => $s->codes,
             'items' => $items[$s->id] ?? [],
         ], $sales);
@@ -158,7 +160,8 @@ class CashierController extends SellerController
         $codes = array_values(array_filter(array_map('trim', $v['voucher_codes'] ?? [])));
 
         $total = AppDb::asUser($this->seller($request), function ($db) use ($items, $v, $codes) {
-            $id = Cashier::record($db, $items, $v['payment_method'], $codes);
+            $bundle = isset($v['bundle_price']) ? (int) $v['bundle_price'] : null;
+            $id = Cashier::record($db, $items, $v['payment_method'], $codes, bundlePrice: $bundle);
 
             return (int) $db->selectOne('select total from sales where id = ? and business_id = @app_biz', [$id])->total;
         });

@@ -5,9 +5,10 @@ namespace App\Http\Requests\Seller;
 use Illuminate\Validation\Rule;
 
 /**
- * Transaksi kasir. Browser hanya mengirim id produk + jumlah + kode voucher.
- * HARGA dan POTONGAN tidak diterima dari browser: Rules\Cashier::record() mengambil
- * harga dari katalog dan menghitung potongan di server.
+ * Transaksi kasir. Browser hanya mengirim id produk + jumlah + kode voucher, dan (bila
+ * paket bundling) harga paket yang ditetapkan penjual. Harga satuan dan potongan tidak diterima
+ * dari browser: Rules\Cashier::record() mengambil harga dari katalog, memeriksa harga paket
+ * (lebih murah dari harga katalog, tanpa voucher), dan menghitung potongan di server.
  */
 class RecordSaleRequest extends SellerRequest
 {
@@ -23,6 +24,7 @@ class RecordSaleRequest extends SellerRequest
             'payment_method' => ['required', Rule::in(['cash', 'qris', 'transfer'])],
             'voucher_codes' => ['nullable', 'array', 'max:2'],
             'voucher_codes.*' => ['string', 'max:20'],
+            'bundle_price' => ['nullable', 'integer', 'min:1', 'max:100000000'],
         ];
     }
 
@@ -33,6 +35,8 @@ class RecordSaleRequest extends SellerRequest
             'items.required' => 'Keranjang masih kosong.',
             'items.min' => 'Keranjang masih kosong.',
             'voucher_codes.max' => 'Maksimal 2 voucher per transaksi.',
+            'bundle_price.min' => 'Isi harga paket.',
+            'bundle_price.integer' => 'Harga paket harus angka.',
         ];
     }
 }

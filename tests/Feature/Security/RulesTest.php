@@ -305,3 +305,21 @@ it('staf tidak bisa upvote, termasuk produk dari bisnis yang disembunyikan; peng
     expect(fn () => AppDb::asUser(demoUser('admin'), fn ($db) => Upvotes::add($db, $dimsum)))->toThrow(BusinessRuleException::class, 'Akun panitia')
         ->and(fn () => AppDb::asUser(demoUser('raka'), fn ($db) => Upvotes::add($db, $dimsum)))->toThrow(BusinessRuleException::class, 'tidak ditemukan');
 });
+
+it('paket bundling: potongan = harga katalog - harga paket, tidak bisa lebih mahal dari katalog', function () {
+    $kopi = demoUser('kopisenja');
+    $p = AppDb::asUser($kopi, fn ($db) => $db->selectOne(
+        'select id, price from products where business_id = @app_biz and demo_url is null order by sort_order limit 1',
+    ));
+    $items = [['product_id' => $p->id, 'quantity' => 2]];
+    $normal = (int) $p->price * 2;
+
+    $id = AppDb::asUser($kopi, fn ($db) => Cashier::record($db, $items, 'cash', bundlePrice: $normal - 1000));
+    $sale = AppDb::asUser($kopi, fn ($db) => $db->selectOne('select discount, total from sales where id = ?', [$id]));
+    expect($sale->discount)->toBe(1000)->and($sale->total)->toBe($normal - 1000);
+
+    expect(fn () => AppDb::asUser($kopi, fn ($db) => Cashier::record($db, $items, 'cash', bundlePrice: $normal + 1)))
+        ->toThrow(BusinessRuleException::class);
+    expect(fn () => AppDb::asUser($kopi, fn ($db) => Cashier::record($db, $items, 'cash', bundlePrice: 0)))
+        ->toThrow(BusinessRuleException::class);
+});

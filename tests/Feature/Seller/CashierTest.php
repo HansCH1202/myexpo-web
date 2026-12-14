@@ -268,3 +268,65 @@ it('transaksi dengan total tidak wajar ditolak dengan pesan, bukan galat server'
     $this->actingAs($kopi)->post('/penjual/kasir', ['items' => $items, 'payment_method' => 'cash'])
         ->assertSessionHas('error', 'Total transaksi terlalu besar. Periksa jumlah item, atau pisah jadi beberapa transaksi.');
 });
+
+/** Produk Kopi Senja menurut nama (Es Kopi Susu Aren 18.000, Croffle Cokelat 16.000). */
+function kopiItem(string $name, int $quantity): array
+{
+    $id = AppDb::asUser(demoUser('kopisenja'), fn ($db) => $db->selectOne(
+        'select id from products where business_id = @app_biz and name = ?', [$name],
+    )->id);
+
+    return ['product_id' => $id, 'quantity' => $quantity];
+}
+
+it('paket bundling: harga paket dari penjual, selisihnya dicatat sebagai potongan', function () {
+    $seller = demoUser('kopisenja');
+    $this->actingAs($seller)->post('/penjual/kasir', [
+        'items' => [kopiItem('Es Kopi Susu Aren', 1), kopiItem('Croffle Cokelat', 1)],
+        'payment_method' => 'cash', 'bundle_price' => 30000, 'discount' => 999999, 'total' => 1,
+    ])->assertSessionHas('success', 'Tersimpan · Rp30.000');
+
+    $sale = latestSale($seller);
+    expect($sale->subtotal)->toBe(34000)->and($sale->discount)->toBe(4000)->and($sale->total)->toBe(30000)
+        ->and($sale->voucher_claim_id)->toBeNull();
+
+    $this->get('/penjual/kasir')->assertInertia(fn ($page) => $page
+        ->where('sales.0.isBundle', true)->where('sales.0.discount', 4000));
+});
+
+it('paket bundling ditolak bila tidak lebih murah, isinya 1 barang, atau digabung voucher', function () {
+    $seller = demoUser('kopisenja');
+    $two = [kopiItem('Es Kopi Susu Aren', 1), kopiItem('Croffle Cokelat', 1)];
+    $this->actingAs($seller);
+
+    $this->post('/penjual/kasir', ['items' => $two, 'payment_method' => 'cash', 'bundle_price' => 34000])
+        ->assertSessionHas('error', 'Harga paket harus lebih murah dari harga normal (Rp34.000).');
+    $this->post('/penjual/kasir', ['items' => $two, 'payment_method' => 'cash', 'bundle_price' => 50000])
+        ->assertSessionHas('error', 'Harga paket harus lebih murah dari harga normal (Rp34.000).');
+    $this->post('/penjual/kasir', ['items' => [kopiItem('Es Kopi Susu Aren', 1)], 'payment_method' => 'cash', 'bundle_price' => 10000])
+        ->assertSessionHas('error', 'Paket bundling minimal berisi 2 barang.');
+    $this->post('/penjual/kasir', ['items' => $two, 'payment_method' => 'cash', 'bundle_price' => 0])
+        ->assertSessionHasErrors('bundle_price');
+    $this->post('/penjual/kasir', ['items' => $two, 'payment_method' => 'cash', 'bundle_price' => 20000, 'voucher_codes' => [claimKopiVoucher()]])
+        ->assertSessionHas('error', 'Paket bundling tidak bisa digabung dengan voucher.');
+
+    expect(latestSale($seller))->toBeNull();
+});
+
+it('transaksi tanpa paket tetap memakai harga katalog penuh dan tidak ditandai paket', function () {
+    $seller = demoUser('kopisenja');
+    $this->actingAs($seller)->post('/penjual/kasir', [
+        'items' => [kopiItem('Es Kopi Susu Aren', 2)], 'payment_method' => 'cash', 'bundle_price' => null,
+    ])->assertSessionHas('success');
+    expect(latestSale($seller)->total)->toBe(36000);
+    $this->get('/penjual/kasir')->assertInertia(fn ($page) => $page->where('sales.0.isBundle', false));
+});
+
+it('pengunjung, admin, koordinator, dan tamu tidak bisa mencatat paket bundling', function (?string $who) {
+    $res = ($who ? $this->actingAs(demoUser($who)) : $this)->post('/penjual/kasir', [
+        'items' => [kopiItem('Es Kopi Susu Aren', 1), kopiItem('Croffle Cokelat', 1)],
+        'payment_method' => 'cash', 'bundle_price' => 1000,
+    ]);
+    $who ? $res->assertForbidden() : $res->assertRedirect('/masuk');
+    expect(latestSale(demoUser('kopisenja')))->toBeNull();
+})->with(['raka', 'admin', 'dosen', null]);
