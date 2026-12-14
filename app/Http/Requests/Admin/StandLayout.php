@@ -43,9 +43,9 @@ final class StandLayout
     public const RESERVED = ['AE' => 'Tel-U Fresh', 'AI' => 'Sponsor', 'AJ' => 'Endowment'];
 
     /** Slot khusus panitia (hanya label di peta, tanpa akun/profil bisnis). Tidak bisa diberikan ke brand. */
-    public const RESERVED_SLOTS = ['S2' => 'HIMA MBTI', 'AL2' => 'Pending'];
+    public const RESERVED_SLOTS = ['S2' => 'HIMA MBTI', 'AL2' => 'PANDI'];
 
-    public const CODE_MESSAGE = 'Kode stan harus huruf tenda A–AL + slot 1/2, mis. AF2 (tenda AE, AI, dan AJ khusus Tel-U Fresh/sponsor/endowment; S2 khusus HIMA MBTI, AL2 pending).';
+    public const CODE_MESSAGE = 'Kode stan harus huruf tenda A–AL + slot 1/2, mis. AF2 (tenda AE, AI, dan AJ khusus Tel-U Fresh/sponsor/endowment; S2 khusus HIMA MBTI, AL2 khusus PANDI).';
 
     /** Rapikan masukan: spasi dibuang, huruf besar. */
     public static function normalize(?string $code): string
