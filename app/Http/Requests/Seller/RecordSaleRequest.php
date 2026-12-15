@@ -25,6 +25,8 @@ class RecordSaleRequest extends SellerRequest
             'voucher_codes' => ['nullable', 'array', 'max:2'],
             'voucher_codes.*' => ['string', 'max:20'],
             'bundle_price' => ['nullable', 'integer', 'min:1', 'max:100000000'],
+            // Rekap hari jualan sebelumnya; diperiksa lagi di Cashier::record.
+            'sold_on' => ['nullable', 'date_format:Y-m-d'],
         ];
     }
 
@@ -37,6 +39,7 @@ class RecordSaleRequest extends SellerRequest
             'voucher_codes.max' => 'Maksimal 2 voucher per transaksi.',
             'bundle_price.min' => 'Isi harga paket.',
             'bundle_price.integer' => 'Harga paket harus angka.',
+            'sold_on.date_format' => 'Tanggal rekap tidak valid.',
         ];
     }
 }

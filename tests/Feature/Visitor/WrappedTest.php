@@ -101,7 +101,7 @@ it('stan yang disembunyikan dan check-in yang dibatalkan tidak dihitung', functi
         ->where('wrapped.unlocked', false));
 });
 
-it('Aktivitas menampilkan Wrapped milik pengguna sendiri, tamu tidak menerima data Wrapped', function () {
+it('Aktivitas menampilkan Wrapped milik pengguna sendiri; tamu tidak menerima data siapa pun (tampil kosong di browser)', function () {
     $raka = demoUser('raka');
     wrappedCheckins($raka, 10);
 

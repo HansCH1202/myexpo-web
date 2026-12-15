@@ -22,8 +22,11 @@ export default function Wrapped({ event, wrapped, username }: { event: EventView
   );
 }
 
+/** Jejak expo-mu kosong untuk tamu (belum login): data asli baru ada setelah masuk. */
+export const EMPTY_WRAPPED: WrappedData = { target: 10, count: 0, unlocked: false, day: null, vouchers: 0, upvotes: 0, stands: [] };
+
 /** Isi Expo Wrapped (gambar progres + tombol), dipakai di halaman sendiri dan di Aktivitas. */
-export function WrappedView({ event, wrapped, username }: { event: EventView; wrapped: WrappedData; username: string }) {
+export function WrappedView({ event, wrapped, username }: { event: EventView; wrapped: WrappedData; username: string | null }) {
   const [selfie, setSelfie] = useState<string | null>(null);
   const [camera, setCamera] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -57,25 +60,46 @@ export function WrappedView({ event, wrapped, username }: { event: EventView; wr
     <>
       <div className={styles.page}>
         <div className={styles.posterBox}>
-          <WrappedPoster ref={posterRef} className={styles.poster} data={wrapped} username={username}
+          <WrappedPoster ref={posterRef} className={styles.poster} data={wrapped} username={username ?? "kamu"}
             startsOn={event.startsOn} endsOn={event.endsOn} selfie={selfie} />
         </div>
-        <div className={styles.actions}>
-          <button type="button" className={ui.btn} onClick={() => setCamera(true)} disabled={!wrapped.unlocked}>
-            <Icon name="image" size={15} /> {selfie ? "Ulangi selfie" : "Ambil selfie"}
-          </button>
-          <button type="button" className={cx(ui.btn, ui.solid)} onClick={save} disabled={saving || !wrapped.unlocked}>
-            <Icon name="down" size={15} /> {saving ? "Menyiapkan…" : "Simpan gambar"}
-          </button>
-        </div>
-        {error ? <p className={styles.error}>{error}</p> : null}
         {wrapped.unlocked ? (
-          <p className={styles.note}>Foto selfie hanya ada di HP-mu dan tidak dikirim ke server.</p>
+          <>
+            <div className={styles.actions}>
+              <button type="button" className={ui.btn} onClick={() => setCamera(true)}>
+                <Icon name="image" size={15} /> {selfie ? "Ulangi selfie" : "Ambil selfie"}
+              </button>
+              <button type="button" className={cx(ui.btn, ui.solid)} onClick={save} disabled={saving}>
+                <Icon name="down" size={15} /> {saving ? "Menyiapkan…" : "Simpan gambar"}
+              </button>
+            </div>
+            {error ? <p className={styles.error}>{error}</p> : null}
+            <p className={styles.note}>Foto selfie hanya ada di HP-mu dan tidak dikirim ke server.</p>
+          </>
         ) : (
-          <p className={styles.note}>
-            Selfie dan simpan gambar terbuka setelah {wrapped.target} stan ({wrapped.count}/{wrapped.target}).{" "}
-            <Link href="/pindai">Pindai QR stan</Link>
-          </p>
+          <>
+            <div className={styles.actions}>
+              {/* Tamu: masuk dulu. Sama seperti tombol Passport: di luar hari acara check-in ditutup. */}
+              {username === null ? (
+                <Link href="/masuk" className={cx(ui.btn, ui.solid)}>
+                  <Icon name="user" size={15} /> Masuk untuk mulai
+                </Link>
+              ) : event.day === null ? (
+                <button type="button" className={cx(ui.btn, ui.solid)} disabled>
+                  <Icon name="scan" size={15} /> Pindai QR stan
+                </button>
+              ) : (
+                <Link href="/pindai" className={cx(ui.btn, ui.solid)}>
+                  <Icon name="scan" size={15} /> Pindai QR stan
+                </Link>
+              )}
+            </div>
+            <p className={styles.note}>
+              {username === null
+                ? "Masuk dulu supaya setiap QR stan yang kamu pindai tercatat di jejak expo-mu."
+                : `Selfie dan simpan gambar terbuka setelah ${wrapped.target} stan (${wrapped.count}/${wrapped.target}).`}
+            </p>
+          </>
         )}
       </div>
       {camera ? <SelfieCamera onDone={(url) => { setSelfie(url); setCamera(false); }} onClose={() => setCamera(false)} /> : null}

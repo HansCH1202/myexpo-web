@@ -28,10 +28,6 @@
   color: var(--muted, #6b7280);
   text-align: center;
 }
-.note a {
-  color: #2563eb;
-  font-weight: 700;
-}
 .error {
   margin: 0;
   color: #dc2626;

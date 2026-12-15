@@ -6,6 +6,7 @@ use App\Exceptions\BusinessRuleException;
 use App\Http\Requests\Admin\StandLayout;
 use App\Support\AppDb;
 use App\Support\Jakarta;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Support\Str;
 
@@ -37,6 +38,43 @@ final class Cashier
         $batch = (int) ($db->selectOne('select batch from businesses where id = ?', [$biz])?->batch ?? 0);
 
         return in_array($batch, [StandLayout::batchForDay($day), StandLayout::BATCH_BOTH], true);
+    }
+
+    /**
+     * Tanggal jualan (WIB) bisnis: Batch 1 = hari ke-1 & 2, Batch 2 = hari ke-3 & 4,
+     * Batch 3 (ikut keduanya) = hari ke-1 s.d. 4.
+     *
+     * @return list<string>
+     */
+    public static function sellingDays(ConnectionInterface $db, string $biz): array
+    {
+        $row = $db->selectOne('select b.batch, e.starts_on from businesses b join events e on e.id = 1 where b.id = ?', [$biz]);
+        if (! $row) {
+            return [];
+        }
+        $offsets = match ((int) $row->batch) {
+            2 => [2, 3],
+            3 => [0, 1, 2, 3],
+            default => [0, 1],
+        };
+        $start = CarbonImmutable::parse($row->starts_on);
+
+        return array_map(fn (int $d) => $start->addDays($d)->toDateString(), $offsets);
+    }
+
+    /**
+     * Rekap: transaksi hari jualan SEBELUMNYA yang baru dicatat sekarang (mis. lupa dicatat
+     * di hari ke-1, dicatat di hari ke-2). Boleh selama acara masih berlangsung, hanya untuk
+     * hari jualan stan sendiri yang sudah lewat.
+     */
+    private static function assertRecapDay(ConnectionInterface $db, string $biz, string $soldOn): void
+    {
+        if (Events::dayToday($db) === null) {
+            throw new BusinessRuleException('Rekap transaksi hanya bisa dicatat selama acara berlangsung.');
+        }
+        if ($soldOn >= Jakarta::today() || ! in_array($soldOn, self::sellingDays($db, $biz), true)) {
+            throw new BusinessRuleException('Tanggal rekap harus hari jualan stanmu yang sudah lewat.');
+        }
     }
 
     private static function assertOpenToday(ConnectionInterface $db, string $biz): void
@@ -106,6 +144,8 @@ final class Cashier
      * @param  ?int  $bundlePrice  Paket bundling: harga total yang ditetapkan penjual untuk isi keranjang
      *                             (min. 2 barang, lebih murah dari harga katalog, tanpa voucher).
      *                             Selisihnya dicatat sebagai potongan.
+     * @param  ?string  $soldOn  Tanggal jualan (Y-m-d). Null/hari ini = transaksi biasa. Tanggal hari
+     *                           jualan sebelumnya = rekap (lihat assertRecapDay).
      * @return string id transaksi
      */
     public static function record(
@@ -116,10 +156,17 @@ final class Cashier
         ?string $recorderName = null,
         ?string $note = null,
         ?int $bundlePrice = null,
+        ?string $soldOn = null,
     ): string {
         $uid = AppDb::userId();
         $biz = self::sellerBusiness('Hanya akun penjual yang bisa mencatat penjualan.');
-        self::assertOpenToday($db, $biz);
+        $today = Jakarta::today();
+        $soldOn ??= $today;
+        if ($soldOn === $today) {
+            self::assertOpenToday($db, $biz);
+        } else {
+            self::assertRecapDay($db, $biz, $soldOn);
+        }
 
         if (! in_array($paymentMethod, self::PAYMENT_METHODS, true)) {
             throw new BusinessRuleException('Metode pembayaran tidak dikenal.');
@@ -240,7 +287,7 @@ final class Cashier
              values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
             [
                 $saleId, $biz, $uid, self::blankToNull($recorderName), $paymentMethod, $subtotal, $discBiz + $discBadge + $discBundle,
-                $bizClaim, $badgeClaim, $discBadge, self::blankToNull($note), Jakarta::today(), $now,
+                $bizClaim, $badgeClaim, $discBadge, self::blankToNull($note), $soldOn, $now,
             ],
         );
         foreach ($lines as [$product, $qty]) {
@@ -264,6 +311,7 @@ final class Cashier
                 'payment_method' => $paymentMethod,
                 'voucher_codes' => $codes,
                 'bundle_price' => $bundlePrice,
+                'recap' => $soldOn !== $today,
             ])],
         );
 
@@ -279,7 +327,7 @@ final class Cashier
     {
         $uid = AppDb::userId();
         $sale = Str::isUuid($saleId) ? $db->selectOne(
-            'select id, business_id, cancelled_at, voucher_claim_id, badge_claim_id, sold_on from sales where id = ? for update',
+            'select id, business_id, cancelled_at, voucher_claim_id, badge_claim_id, sold_on, created_at from sales where id = ? for update',
             [$saleId],
         ) : null;
         if ($sale === null) {
@@ -292,8 +340,10 @@ final class Cashier
         if ($sale->cancelled_at !== null) {
             throw new BusinessRuleException('Transaksi sudah dibatalkan.');
         }
-        // Penjual hanya membatalkan transaksi hari ini; riwayat hari lain dikunci (admin boleh).
-        if (! AppDb::isAdmin() && $sale->sold_on !== Jakarta::today()) {
+        // Penjual hanya membatalkan transaksi hari ini, termasuk rekap yang DICATAT hari ini;
+        // riwayat hari lain dikunci (admin boleh).
+        $recordedToday = $sale->created_at >= Jakarta::todayStartUtc();
+        if (! AppDb::isAdmin() && $sale->sold_on !== Jakarta::today() && ! $recordedToday) {
             throw new BusinessRuleException('Transaksi hari lain tidak bisa dibatalkan.');
         }
         if (! in_array($kind, ['cancel', 'edit'], true)) {

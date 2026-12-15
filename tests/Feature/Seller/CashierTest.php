@@ -237,7 +237,8 @@ it('penjual tidak bisa membatalkan transaksi hari sebelumnya', function () {
         'items' => [['product_id' => sellerProduct($kopi)->id, 'quantity' => 1]], 'payment_method' => 'cash',
     ])->assertSessionHas('success');
     $sale = latestSale($kopi);
-    AppDb::asService(fn ($db) => $db->update('update sales set sold_on = ? where id = ?',
+    // Dicatat kemarin untuk kemarin (rekap yang dicatat hari ini justru boleh dibatalkan).
+    AppDb::asService(fn ($db) => $db->update('update sales set sold_on = ?, created_at = date_sub(created_at, interval 1 day) where id = ?',
         [CarbonImmutable::parse(Jakarta::today())->subDay()->toDateString(), $sale->id]));
 
     $this->post("/penjual/kasir/{$sale->id}/batal", ['reason' => 'Salah input'])
@@ -330,3 +331,87 @@ it('pengunjung, admin, koordinator, dan tamu tidak bisa mencatat paket bundling'
     $who ? $res->assertForbidden() : $res->assertRedirect('/masuk');
     expect(latestSale(demoUser('kopisenja')))->toBeNull();
 })->with(['raka', 'admin', 'dosen', null]);
+
+/* --- Rekap: transaksi hari jualan sebelumnya yang baru dicatat sekarang --- */
+
+function recapSale($test, $seller, ?string $soldOn)
+{
+    return $test->actingAs($seller)->post('/penjual/kasir', array_filter([
+        'items' => [['product_id' => sellerProduct($seller)->id, 'quantity' => 1]],
+        'payment_method' => 'cash',
+        'sold_on' => $soldOn,
+    ]));
+}
+
+it('hari ke-2: penjual bisa mencatat rekap transaksi hari ke-1, tercatat di tanggal hari ke-1 dan berlabel rekap', function () {
+    cashierEventDay(1);
+    $kopi = demoUser('kopisenja');
+    $yesterday = CarbonImmutable::parse(Jakarta::today())->subDay()->toDateString();
+
+    recapSale($this, $kopi, $yesterday)->assertSessionHas('success', fn ($m) => str_contains($m, 'rekap'));
+
+    $sale = latestSale($kopi);
+    expect($sale->sold_on)->toBe($yesterday);
+
+    $this->actingAs($kopi)->get('/penjual/kasir')->assertInertia(fn ($page) => $page
+        ->where('sales.0.soldOn', $yesterday)
+        ->where('sales.0.isRecap', true)
+        ->where('sales.0.recordedToday', true));
+});
+
+it('transaksi biasa hari ini tidak berlabel rekap', function () {
+    $kopi = demoUser('kopisenja');
+    recapSale($this, $kopi, null)->assertSessionHas('success');
+
+    $this->actingAs($kopi)->get('/penjual/kasir')->assertInertia(fn ($page) => $page->where('sales.0.isRecap', false));
+});
+
+it('rekap ditolak untuk tanggal depan, hari ini yang tutup, bukan hari jualan stan, atau setelah acara selesai', function () {
+    $kopi = demoUser('kopisenja');
+    $today = CarbonImmutable::parse(Jakarta::today());
+
+    // Besok belum terjadi.
+    recapSale($this, $kopi, $today->addDay()->toDateString())->assertSessionHas('error');
+
+    // Hari ke-3: batch 1 (hari ke-1 & 2) boleh rekap hari ke-2, tapi bukan hari ke-3 (tidak berjualan).
+    cashierEventDay(2);
+    recapSale($this, $kopi, $today->subDay()->toDateString())->assertSessionHas('success');
+    recapSale($this, $kopi, $today->toDateString())->assertSessionHas('error');
+    // Sebelum acara mulai bukan hari jualan.
+    recapSale($this, $kopi, $today->subDays(5)->toDateString())->assertSessionHas('error');
+
+    // Batch 2 (hari ke-3 & 4) tidak bisa rekap hari ke-1.
+    setBatch('kopisenja', 2);
+    recapSale($this, $kopi, $today->subDays(2)->toDateString())->assertSessionHas('error');
+
+    // Setelah acara selesai: tidak ada rekap lagi.
+    setBatch('kopisenja', 1);
+    cashierEventDay(5);
+    recapSale($this, $kopi, $today->subDays(4)->toDateString())->assertSessionHas('error');
+
+    expect(AppDb::asUser($kopi, fn ($db) => (int) $db->selectOne('select count(*) n from sales where business_id = @app_biz')->n))->toBe(1);
+});
+
+it('format tanggal rekap yang aneh ditolak validasi', function () {
+    recapSale($this, demoUser('kopisenja'), '2026-12-1x')->assertSessionHasErrors('sold_on');
+});
+
+it('rekap yang dicatat hari ini boleh dibatalkan penjualnya, rekap orang lain tidak', function () {
+    cashierEventDay(1);
+    $kopi = demoUser('kopisenja');
+    recapSale($this, $kopi, CarbonImmutable::parse(Jakarta::today())->subDay()->toDateString());
+    $sale = latestSale($kopi);
+
+    $this->actingAs(demoUser('dimsum'))->post("/penjual/kasir/{$sale->id}/batal", ['reason' => 'salah input'])->assertNotFound();
+    $this->actingAs($kopi)->post("/penjual/kasir/{$sale->id}/batal", ['reason' => 'salah input'])->assertSessionHas('success');
+    expect(latestSale($kopi)->cancelled_at)->not->toBeNull();
+});
+
+it('akun pengunjung tidak bisa mencatat rekap', function () {
+    cashierEventDay(1);
+    $this->actingAs(demoUser('raka'))->post('/penjual/kasir', [
+        'items' => [['product_id' => sellerProduct(demoUser('kopisenja'))->id, 'quantity' => 1]],
+        'payment_method' => 'cash',
+        'sold_on' => CarbonImmutable::parse(Jakarta::today())->subDay()->toDateString(),
+    ])->assertForbidden();
+});

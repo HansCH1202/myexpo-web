@@ -8,7 +8,7 @@ import { CountBadge, VoucherGrid } from "@/components/voucher/VoucherCard";
 import { VoucherEmpty } from "@/components/voucher/VoucherEmpty";
 import type { VoucherView } from "@/components/voucher/types";
 import type { WrappedData } from "@/components/wrapped/WrappedPoster";
-import { WrappedView } from "./Wrapped";
+import { EMPTY_WRAPPED, WrappedView } from "./Wrapped";
 
 /**
  * Aktivitas pengunjung: Expo Wrapped (penuh, di bawah banner), lalu Voucher Drop
@@ -32,17 +32,14 @@ export default function Aktivitas({
         <PageIntro title="Aktivitas">Lihat jejak expo-mu dan klaim voucher dari stan peserta.</PageIntro>
       </div>
 
-      {wrapped && username ? (
-        <>
-          <CategoryDivider className={cx(introStyles.dividerEven, introStyles.dividerPassport)} />
-          <div className={cx(ui.secH, introStyles.secRow)}>
-            <h2 className={introStyles.secTitle}>Jejak expo-mu</h2>
-          </div>
-          <WrappedView event={event} wrapped={wrapped} username={username} />
-        </>
-      ) : null}
+      {/* Tamu tetap melihat Jejak expo-mu (kosong, 0/10) dengan ajakan masuk. */}
+      <CategoryDivider className={cx(introStyles.dividerEven, introStyles.dividerPassport)} />
+      <div className={cx(ui.secH, introStyles.secRow)}>
+        <h2 className={introStyles.secTitle}>Jejak expo-mu</h2>
+      </div>
+      <WrappedView event={event} wrapped={wrapped ?? EMPTY_WRAPPED} username={username} />
 
-      <CategoryDivider className={cx(introStyles.dividerEven, !wrapped && introStyles.dividerPassport)} />
+      <CategoryDivider className={introStyles.dividerEven} />
       <div id="voucher" className={cx(ui.secH, introStyles.secRow, introStyles.anchor)}>
         <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
           <h2 className={introStyles.secTitle}>Voucher Drop</h2>

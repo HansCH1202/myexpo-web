@@ -8,7 +8,7 @@ import { Icon } from "@/components/ui/Icon";
 import { Sheet, sheetFooter } from "@/components/ui/Sheet";
 import { useToast } from "@/components/ui/Toast";
 import { formatRupiah } from "@/lib/format";
-import { formatDate, formatTime } from "@/lib/time";
+import { formatDate, formatTime, jakartaDate } from "@/lib/time";
 import type { DiscountType, PaymentMethod, VoucherKind } from "@/lib/types";
 import { computeDiscount } from "@/lib/voucher-rules";
 import { SellerHeader } from "./parts/SellerHeader";
@@ -40,6 +40,10 @@ type SaleRow = {
   hasVoucher: boolean;
   /** Potongan dari paket bundling (harga paket ditetapkan penjual), bukan voucher. */
   isBundle: boolean;
+  /** Rekap: dicatat di hari setelah tanggal jualannya. */
+  isRecap: boolean;
+  /** Dicatat hari ini (rekap yang dicatat hari ini masih boleh dibatalkan). */
+  recordedToday: boolean;
   codes: string | null;
   items: { productName: string; quantity: number; unitPrice: number }[];
 };
@@ -97,6 +101,7 @@ export default function Kasir({
   sales: allSales,
   today,
   sellingDays,
+  live,
   openToday,
   startsOn,
 }: Props) {
@@ -247,6 +252,8 @@ export default function Kasir({
         payment_method: DEFAULT_METHOD,
         voucher_codes: useVoucher ? applied.map((a) => a.code) : [],
         bundle_price: useBundle ? bundleValue : null,
+        // Tab hari jualan yang sudah lewat = rekap untuk tanggal itu (dicek ulang di server).
+        sold_on: isRecap ? shownDay : null,
       },
       {
         preserveScroll: true,
@@ -268,8 +275,10 @@ export default function Kasir({
   const [day, setDay] = useState(defaultDay);
   const shownDay = saleDays.includes(day) ? day : defaultDay;
   const isToday = shownDay === today;
-  // Mencatat transaksi hanya di tab hari ini, saat kasir buka (hari jualan batch stan ini).
-  const canRecord = isToday && openToday;
+  // Rekap: selama acara, tab hari jualan stan ini yang sudah lewat bisa diisi transaksi yang terlewat.
+  const isRecap = live && shownDay < today && sellingDays.includes(shownDay);
+  // Mencatat transaksi di tab hari ini saat kasir buka (hari jualan batch stan ini), atau rekap.
+  const canRecord = (isToday && openToday) || isRecap;
   const firstSellingDay = sellingDays[0] ?? startsOn.slice(0, 10);
   const sales = allSales.filter((x) => x.soldOn === shownDay);
   // "Hari N" = hari acara ke-N (sama dengan tab di Dashboard).
@@ -284,14 +293,19 @@ export default function Kasir({
         <div className={styles.saleTop}>
           <b className="num">{formatRupiah(sale.total)}</b>
           <span className={styles.saleRight}>
+            {sale.isRecap ? (
+              <span className={styles.recap} title={`Transaksi ${dayLabel(sale.soldOn)}, dicatat ${dayLabel(jakartaDate(new Date(sale.createdAt)))}`}>
+                Rekap · dicatat {dayLabel(jakartaDate(new Date(sale.createdAt)))}
+              </span>
+            ) : null}
             <span className="num">{formatTime(sale.createdAt)}</span>
-            {/* Batal hanya untuk transaksi hari ini; di riwayat hari lain tombolnya nonaktif. */}
+            {/* Batal hanya untuk transaksi hari ini (termasuk rekap yang dicatat hari ini). */}
             {sale.cancelledAt ? null : (
               <button
                 type="button"
                 className={cx(ui.btn, ui.sm)}
-                disabled={sale.soldOn !== today}
-                title={sale.soldOn !== today ? "Riwayat hari lain hanya bisa dilihat" : undefined}
+                disabled={sale.soldOn !== today && !sale.recordedToday}
+                title={sale.soldOn !== today && !sale.recordedToday ? "Riwayat hari lain hanya bisa dilihat" : undefined}
                 onClick={() => setCancelling(sale)}
               >
                 Batalkan
@@ -410,6 +424,12 @@ export default function Kasir({
           <section id="kasir-keranjang" className={cx(sl.card, sl.pad, styles.areaCart)} aria-label="Keranjang">
             {canRecord ? (
               <>
+                {isRecap ? (
+                  <p className={styles.recapNote}>
+                    <b>Mode rekap {dayLabel(shownDay)}.</b> Transaksi yang lupa dicatat masuk ke {dayLabel(shownDay)} dan diberi
+                    label Rekap.
+                  </p>
+                ) : null}
                 <div className={sl.cardH}>
                   <h2>Keranjang</h2>
                   {cart.length ? (

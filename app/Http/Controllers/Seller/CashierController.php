@@ -9,7 +9,6 @@ use App\Services\Images;
 use App\Services\Rules\Cashier;
 use App\Support\AppDb;
 use App\Support\Jakarta;
-use Carbon\CarbonImmutable;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -53,18 +52,7 @@ class CashierController extends SellerController
      */
     public static function sellingDays(ConnectionInterface $db): array
     {
-        $row = $db->selectOne('select b.batch, e.starts_on from businesses b join events e on e.id = 1 where b.id = @app_biz');
-        if (! $row) {
-            return [];
-        }
-        $offsets = match ((int) $row->batch) {
-            2 => [2, 3],
-            3 => [0, 1, 2, 3],
-            default => [0, 1],
-        };
-        $start = CarbonImmutable::parse($row->starts_on);
-
-        return array_map(fn (int $d) => $start->addDays($d)->toDateString(), $offsets);
+        return Cashier::sellingDays($db, (string) AppDb::businessId());
     }
 
     /**
@@ -89,6 +77,7 @@ class CashierController extends SellerController
         $sales = $db->select(
             "select s.id, s.sold_on, s.payment_method, s.subtotal, s.discount, s.total, s.badge_discount, s.created_at,
                 s.cancelled_at, s.cancel_reason, s.cancel_kind,
+                s.sold_on < date(convert_tz(s.created_at, '+00:00', '+07:00')) as is_recap,
                 s.voucher_claim_id is not null as has_voucher, s.badge_claim_id is not null as has_badge,
                 (select group_concat(c.code order by c.id = s.badge_claim_id separator ' + ') from voucher_claims c
                   where c.id in (s.voucher_claim_id, s.badge_claim_id)) as codes
@@ -127,6 +116,9 @@ class CashierController extends SellerController
             // Potongan tanpa voucher hanya bisa berasal dari paket bundling (Cashier::record).
             'isBundle' => (int) $s->discount > 0 && ! $s->has_voucher && ! $s->has_badge,
             'codes' => $s->codes,
+            // Rekap: dicatat di hari setelah tanggal jualannya (Cashier::record dengan $soldOn).
+            'isRecap' => (bool) $s->is_recap,
+            'recordedToday' => (string) $s->created_at >= Jakarta::todayStartUtc(),
             'items' => $items[$s->id] ?? [],
         ], $sales);
     }
@@ -161,12 +153,14 @@ class CashierController extends SellerController
 
         $total = AppDb::asUser($this->seller($request), function ($db) use ($items, $v, $codes) {
             $bundle = isset($v['bundle_price']) ? (int) $v['bundle_price'] : null;
-            $id = Cashier::record($db, $items, $v['payment_method'], $codes, bundlePrice: $bundle);
+            $id = Cashier::record($db, $items, $v['payment_method'], $codes, bundlePrice: $bundle, soldOn: $v['sold_on'] ?? null);
 
             return (int) $db->selectOne('select total from sales where id = ? and business_id = @app_biz', [$id])->total;
         });
 
-        return back()->with('success', 'Tersimpan · Rp'.number_format($total, 0, ',', '.'));
+        $recap = isset($v['sold_on']) && $v['sold_on'] !== Jakarta::today() ? ' (rekap)' : '';
+
+        return back()->with('success', 'Tersimpan'.$recap.' · Rp'.number_format($total, 0, ',', '.'));
     }
 
     public function cancel(CancelSaleRequest $request, string $sale): RedirectResponse
