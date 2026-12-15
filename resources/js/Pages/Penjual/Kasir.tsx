@@ -295,7 +295,7 @@ export default function Kasir({
           <span className={styles.saleRight}>
             {sale.isRecap ? (
               <span className={styles.recap} title={`Transaksi ${dayLabel(sale.soldOn)}, dicatat ${dayLabel(jakartaDate(new Date(sale.createdAt)))}`}>
-                Rekap · dicatat {dayLabel(jakartaDate(new Date(sale.createdAt)))}
+                Rekap
               </span>
             ) : null}
             <span className="num">{formatTime(sale.createdAt)}</span>
