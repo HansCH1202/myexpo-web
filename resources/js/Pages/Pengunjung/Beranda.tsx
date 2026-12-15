@@ -1,4 +1,6 @@
 import { EmptyCard } from "@/components/product/EmptyCard";
+import { VoucherCarousel } from "@/components/voucher/VoucherCarousel";
+import type { VoucherView } from "@/components/voucher/types";
 import { Head, Link } from "@inertiajs/react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { PostCard, PostGrid } from "@/components/feed/PostCard";
@@ -29,12 +31,13 @@ type Props = {
   /** Id produk untuk tumpukan kartu banner (maks. 3, urutan = depan ke belakang). */
   featured: string[];
   claimable: number;
+  vouchers: VoucherView[];
   stats: { products: number; businesses: number };
   /** Maks. 3 logo bisnis per kartu pintasan. */
   logos: { vouchers: BrandLogo[]; businesses: BrandLogo[] };
 };
 
-export default function Beranda({ event, categories, passport, posts, products, ranking, featured: featuredIds, claimable, stats, logos }: Props) {
+export default function Beranda({ event, categories, passport, posts, products, ranking, featured: featuredIds, claimable, vouchers, stats, logos }: Props) {
   const [board, setBoard] = useState<Board>("popular");
   const day = event.day;
   const total = event.length;
@@ -142,6 +145,15 @@ export default function Beranda({ event, categories, passport, posts, products, 
           <Chevron />
         </Link>
       </div>
+
+      {vouchers.length ? (
+        <>
+          <Divider />
+          <section className={styles.section}>
+            <VoucherCarousel vouchers={vouchers} />
+          </section>
+        </>
+      ) : null}
 
       <Divider />
 

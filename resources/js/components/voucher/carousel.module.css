@@ -1,0 +1,69 @@
+.wrap {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.head {
+  display: flex;
+  align-items: center;
+}
+.title {
+  margin: 0;
+  font-size: var(--fs-20);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.more {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  color: var(--fg);
+  /* Jarak chevron ke judul ±8px kasat mata. */
+  margin-left: -2px;
+}
+.moreIc {
+  width: 18px;
+  height: 18px;
+}
+.row {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  /* Ruang untuk selempang status yang menonjol dari sudut kartu. */
+  padding: 6px 6px 4px;
+  margin: -6px -6px 0;
+}
+.row::-webkit-scrollbar {
+  display: none;
+}
+.item {
+  flex: 0 0 min(86%, 340px);
+  scroll-snap-align: start;
+  display: flex;
+}
+.item > * {
+  flex: 1;
+}
+.dots {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+.dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 99px;
+  background: #cbd5e1;
+  cursor: pointer;
+  transition: width 0.2s, background 0.2s;
+}
+.dotOn {
+  width: 22px;
+  background: #2563eb;
+}

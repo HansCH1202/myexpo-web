@@ -55,6 +55,7 @@ class HomeController extends Controller
             'ranking' => $ranking,
             'featured' => $featured,
             'claimable' => count($claimable),
+            'vouchers' => VisitorData::voucherPreview($user, $vouchers),
             'logos' => [
                 'vouchers' => $voucherLogos,
                 'businesses' => array_map($logo, array_slice(array_values($businesses), 0, 3)),

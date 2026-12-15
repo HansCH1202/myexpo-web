@@ -69,6 +69,7 @@ class ExploreController extends Controller
             'live' => VisitorData::event()['day'] !== null,
             'categories' => VisitorData::categories(),
             'businesses' => $businesses,
+            'vouchers' => VisitorData::voucherPreview($request->user()),
             'products' => VisitorData::products(
                 $request->user(),
                 $condition,

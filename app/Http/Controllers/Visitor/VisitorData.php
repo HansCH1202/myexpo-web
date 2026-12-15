@@ -519,6 +519,86 @@ final class VisitorData
         return ['target' => self::PASSPORT_TARGET, 'stamps' => $stamps];
     }
 
+    /** Jumlah voucher di carousel Beranda & Jelajahi. */
+    public const VOUCHER_PREVIEW = 6;
+
+    /**
+     * Cuplikan Voucher Drop untuk carousel: yang masih bisa diklaim didahulukan,
+     * lalu yang sudah diklaim pengguna. Data sama dengan daftar di Aktivitas.
+     *
+     * @param  list<array<string, mixed>>|null  $vouchers  hasil vouchers() bila sudah dibaca
+     * @return list<array<string, mixed>>
+     */
+    public static function voucherPreview(?User $user, ?array $vouchers = null): array
+    {
+        $vouchers ??= self::vouchers($user);
+        $open = fn (array $v): bool => $v['mine'] === null && ! $v['soldOut'] && ! $v['notStarted'] && ! $v['ended'];
+        usort($vouchers, fn (array $a, array $b) => (int) $open($b) <=> (int) $open($a));
+
+        return array_slice($vouchers, 0, self::VOUCHER_PREVIEW);
+    }
+
+    /**
+     * Expo Wrapped: rute stamp Passport HARI INI milik pengguna sendiri (`user_id = @app_uid`,
+     * `checkin_on = @app_today`), jadi angkanya selalu sama dengan Passport.
+     * Stan dihitung sekali (check-in pertamanya), diurutkan menurut waktu, maksimal
+     * PASSPORT_TARGET stan pertama. Progres selalu tampil; selfie & simpan gambar
+     * terbuka setelah PASSPORT_TARGET stan berbeda.
+     *
+     * @return array{target: int, count: int, unlocked: bool, day: ?int, vouchers: int, upvotes: int,
+     *     stands: list<array{standCode: string, name: string, color: string, logoUrl: ?string, voucher: bool}>}
+     */
+    public static function wrapped(User $user): array
+    {
+        return AppDb::asUser($user, function (ConnectionInterface $db) {
+            $visible = 'from checkins ch join businesses b on b.id = ch.business_id
+                where ch.user_id = @app_uid and ch.checkin_on = @app_today and ch.voided_at is null and b.is_hidden = 0';
+            $count = (int) $db->selectOne('select count(distinct ch.business_id) as n '.$visible)->n;
+            $vouchers = (int) $db->selectOne('select count(*) as n from voucher_claims where user_id = @app_uid')->n;
+            $upvotes = (int) $db->selectOne('select count(*) as n from upvotes where user_id = @app_uid')->n;
+            $unlocked = $count >= self::PASSPORT_TARGET;
+
+            $stands = [];
+            $day = null;
+            if ($count > 0) {
+                $rows = $db->select('select b.id, b.stand_code, b.name, b.logo_path, c.color,
+                        min(ch.created_at) as first_at, min(ch.checkin_on) as first_on
+                    from checkins ch join businesses b on b.id = ch.business_id
+                    left join categories c on c.id = b.category_id
+                    where ch.user_id = @app_uid and ch.checkin_on = @app_today and ch.voided_at is null and b.is_hidden = 0
+                    group by b.id, b.stand_code, b.name, b.logo_path, c.color
+                    order by first_at, b.stand_code
+                    limit '.self::PASSPORT_TARGET);
+                $claimed = array_flip(array_map(fn ($r) => $r->business_id, $db->select('select distinct v.business_id
+                    from voucher_claims vc join vouchers v on v.id = vc.voucher_id where vc.user_id = @app_uid')));
+                $stands = array_map(fn ($r) => [
+                    'standCode' => $r->stand_code ?? '',
+                    'name' => $r->name,
+                    'color' => $r->color ?? 'teal',
+                    'logoUrl' => self::imageUrl($r->logo_path),
+                    'voucher' => isset($claimed[$r->id]),
+                ], $rows);
+
+                // Hari ke-berapa acara (hari Passport ini).
+                $start = $db->selectOne('select starts_on from events where id = 1')?->starts_on;
+                $last = end($rows)->first_on ?? null;
+                if ($unlocked && $start !== null && $last !== null) {
+                    $day = (int) CarbonImmutable::parse($start)->diffInDays(CarbonImmutable::parse($last)) + 1;
+                }
+            }
+
+            return [
+                'target' => self::PASSPORT_TARGET,
+                'count' => $count,
+                'unlocked' => $unlocked,
+                'day' => $day,
+                'vouchers' => $vouchers,
+                'upvotes' => $upvotes,
+                'stands' => $stands,
+            ];
+        });
+    }
+
     public static function isUuid(mixed $value): bool
     {
         return is_string($value) && preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $value) === 1;

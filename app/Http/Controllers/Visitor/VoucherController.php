@@ -12,7 +12,7 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * Aktivitas (Voucher Drop + Passport) dan klaim voucher.
+ * Aktivitas (Expo Wrapped + Voucher Drop; Passport hanya di Beranda) dan klaim voucher.
  * Kuota, jadwal, dan "satu klaim per akun" dijaga Vouchers::claim
  * (baris voucher dikunci, jadi kuota tidak bisa terlampaui).
  */
@@ -24,8 +24,10 @@ class VoucherController extends Controller
 
         return Inertia::render('Pengunjung/Aktivitas', [
             'event' => VisitorData::event(),
-            'passport' => VisitorData::passport($user),
             'vouchers' => VisitorData::vouchers($user),
+            // Expo Wrapped tampil penuh di bawah banner (hanya data milik pengguna sendiri).
+            'wrapped' => $user === null ? null : VisitorData::wrapped($user),
+            'username' => $user?->username,
         ]);
     }
 

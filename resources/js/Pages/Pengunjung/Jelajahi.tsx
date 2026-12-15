@@ -1,3 +1,5 @@
+import { VoucherCarousel } from "@/components/voucher/VoucherCarousel";
+import type { VoucherView } from "@/components/voucher/types";
 import { Head, Link, router } from "@inertiajs/react";
 import { useEffect, useRef, useState } from "react";
 import { ProductGrid } from "@/components/product/ProductCard";
@@ -18,6 +20,7 @@ type Props = {
   categories: Category[];
   /** Brand yang cocok dengan kata kunci (kosong bila tidak mencari). */
   businesses: Business[];
+  vouchers: VoucherView[];
   products: ProductView[];
   pagination: { page: number; perPage: number; total: number; lastPage: number };
 };
@@ -26,7 +29,7 @@ type Props = {
  * Pencarian berjalan di server (?q=&kategori=&halaman=); ketikan dikirim setelah jeda singkat.
  * Mengganti kata kunci atau kategori selalu kembali ke halaman 1.
  */
-export default function Jelajahi({ filters, categories, businesses, products, pagination }: Props) {
+export default function Jelajahi({ filters, categories, businesses, vouchers, products, pagination }: Props) {
   const [query, setQuery] = useState(filters.q);
   const categoryId = filters.kategori;
   const first = useRef(true);
@@ -78,6 +81,12 @@ export default function Jelajahi({ filters, categories, businesses, products, pa
           Cari produk dan brand, lalu simpan yang mau kamu datangi.
         </PageIntro>
       </div>
+      {vouchers.length ? (
+        <>
+          <CategoryDivider className={styles.dividerTight} />
+          <VoucherCarousel vouchers={vouchers} />
+        </>
+      ) : null}
       <CategoryDivider className={styles.dividerTight} />
       <CategoryFilter
         categories={categories}

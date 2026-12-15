@@ -1,5 +1,5 @@
 import { Head } from "@inertiajs/react";
-import { PassportCard, type EventView, type PassportData } from "@/components/passport/PassportCard";
+import type { EventView } from "@/components/passport/PassportCard";
 import { PageIntro } from "@/components/ui/EmptyState";
 import { CategoryDivider } from "@/components/product/CategoryChips";
 import introStyles from "./intro.module.css";
@@ -7,38 +7,43 @@ import { cx, ui } from "@/components/ui/Controls";
 import { CountBadge, VoucherGrid } from "@/components/voucher/VoucherCard";
 import { VoucherEmpty } from "@/components/voucher/VoucherEmpty";
 import type { VoucherView } from "@/components/voucher/types";
+import type { WrappedData } from "@/components/wrapped/WrappedPoster";
+import { WrappedView } from "./Wrapped";
 
 /**
- * Aktivitas pengunjung. Kuis, badge, dan voucher panitia (P2) menyusul;
- * saat ini: Passport + Voucher Drop dari stan peserta.
+ * Aktivitas pengunjung: Expo Wrapped (penuh, di bawah banner), lalu Voucher Drop
+ * (#voucher, tujuan "Lihat selengkapnya" di Beranda & Jelajahi).
  */
 export default function Aktivitas({
   event,
-  passport,
   vouchers,
+  wrapped,
+  username,
 }: {
   event: EventView;
-  passport: PassportData;
   vouchers: VoucherView[];
+  wrapped: WrappedData | null;
+  username: string | null;
 }) {
   return (
     <>
       <Head title="Aktivitas" />
       <div className={introStyles.card}>
-        <PageIntro title="Aktivitas">Kumpulkan stamp di Passport dan klaim voucher dari stan peserta.</PageIntro>
+        <PageIntro title="Aktivitas">Lihat jejak expo-mu dan klaim voucher dari stan peserta.</PageIntro>
       </div>
 
-      {/* Pemisah hias antar-bagian; di HP 24px ke section atas, 14px ke judul Passport. */}
-      <CategoryDivider className={cx(introStyles.dividerEven, introStyles.dividerPassport)} />
+      {wrapped && username ? (
+        <>
+          <CategoryDivider className={cx(introStyles.dividerEven, introStyles.dividerPassport)} />
+          <div className={cx(ui.secH, introStyles.secRow)}>
+            <h2 className={introStyles.secTitle}>Jejak expo-mu</h2>
+          </div>
+          <WrappedView event={event} wrapped={wrapped} username={username} />
+        </>
+      ) : null}
 
-      <div className={cx(ui.secH, introStyles.secRow)}>
-        <h2 className={introStyles.secTitle}>Passport</h2>
-      </div>
-      <PassportCard passport={passport} event={event} />
-
-      <CategoryDivider className={introStyles.dividerEven} />
-
-      <div className={cx(ui.secH, introStyles.secRow)}>
+      <CategoryDivider className={cx(introStyles.dividerEven, !wrapped && introStyles.dividerPassport)} />
+      <div id="voucher" className={cx(ui.secH, introStyles.secRow, introStyles.anchor)}>
         <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
           <h2 className={introStyles.secTitle}>Voucher Drop</h2>
           {vouchers.length ? <CountBadge count={vouchers.length} /> : null}

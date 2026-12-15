@@ -64,3 +64,8 @@
     margin-bottom: 8px;
   }
 }
+
+/* Tujuan tautan /aktivitas#voucher: beri ruang untuk header yang menempel. */
+.anchor {
+  scroll-margin-top: 84px;
+}

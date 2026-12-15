@@ -12,10 +12,11 @@ use App\Http\Controllers\Visitor\RankingController;
 use App\Http\Controllers\Visitor\TrackController;
 use App\Http\Controllers\Visitor\VoucherController;
 use App\Http\Controllers\Visitor\WishlistController;
+use App\Http\Controllers\Visitor\WrappedController;
 use Illuminate\Support\Facades\Route;
 
 /*
-| Area PENGUNJUNG (dan tamu).
+| Area PENGUNJUNG (dan tamu). Pemilik file: sesi pengunjung.
 | Halaman yang butuh login: taruh di grup middleware('auth').
 | Tamu hanya MEMBACA data publik; semua aksi ada di grup auth.
 */
@@ -38,6 +39,9 @@ Route::middleware('auth')->group(function () {
     Route::patch('/akun', [AccountController::class, 'update'])->name('account.update');
 
     Route::get('/wishlist', WishlistController::class)->name('wishlist');
+
+    // Expo Wrapped: rute stan milik pengunjung sendiri, terbuka setelah 10 stan.
+    Route::get('/aktivitas/wrapped', WrappedController::class)->name('wrapped');
 
     Route::controller(ProductActionController::class)->prefix('produk/{product}')->whereUuid('product')
         ->middleware('throttle:60,1')->group(function () {
